@@ -26,8 +26,8 @@
         <span id="connBadge" class="text-xs px-3 py-1.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40 font-medium">
           Menghubungkan...
         </span>
-        <button id="btnPin" onclick="togglePinMode()" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-100 border border-amber-300/40 text-sm px-3 py-1.5 rounded-lg font-medium transition">
-          🔒 Mode Pengurus
+        <button id="btnPin" onclick="togglePinMode()" class="bg-white/10 hover:bg-white/20 text-emerald-100 border border-emerald-300/30 text-sm px-3 py-1.5 rounded-lg font-medium transition">
+          🔒 Mode Baca
         </button>
         <button onclick="syncFromSheet()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm px-3 py-1.5 rounded-lg font-medium transition">
           ↻ Sinkronkan
@@ -98,7 +98,7 @@
             <option value="Belum Bayar">Belum Bayar</option>
           </select>
         </div>
-        <button onclick="requirePengurus(() => openModalIuran())" class="bg-emerald-700 hover:bg-emerald-600 text-white text-sm px-4 py-2 rounded-lg font-medium">
+        <button onclick="requirePengurus(() => openModalIuran('tambah'))" class="admin-only hidden bg-emerald-700 hover:bg-emerald-600 text-white text-sm px-4 py-2 rounded-lg font-medium">
           + Catat Pembayaran
         </button>
       </div>
@@ -113,7 +113,7 @@
               <th class="px-4 py-3 text-right">Kebersihan</th>
               <th class="px-4 py-3 text-right">Total</th>
               <th class="px-4 py-3 text-center">Status</th>
-              <th class="px-4 py-3 text-center no-print">Aksi</th>
+              <th class="px-4 py-3 text-center no-print admin-only hidden">Aksi</th>
             </tr>
           </thead>
           <tbody id="tbodyWarga" class="divide-y divide-slate-100"></tbody>
@@ -140,10 +140,10 @@
         </table>
       </div>
 
-      <div id="boxFormKas" class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
+      <div id="boxFormKas" class="admin-only hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
         <div class="flex items-center justify-between mb-3">
           <h3 class="font-semibold text-slate-800">Form Mutasi Kas Masuk / Keluar</h3>
-          <span id="kasLockHint" class="text-xs text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full">Terkunci — aktifkan Mode Pengurus</span>
+          <span class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">Mode Pengurus Aktif</span>
         </div>
         <form id="formKas" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <input type="date" id="kasTgl" required class="px-3 py-2 text-sm border rounded-lg" />
@@ -160,7 +160,7 @@
           </select>
           <input type="number" id="kasNominal" placeholder="Nominal (Rp)" min="1" required class="px-3 py-2 text-sm border rounded-lg" />
           <input type="text" id="kasKet" placeholder="Keterangan" class="px-3 py-2 text-sm border rounded-lg lg:col-span-4" />
-          <button type="submit" class="bg-emerald-700 hover:bg-emerald-600 text-white text-sm px-4 py-2 rounded-lg font-medium">Simpan Mutasi</button>
+          <button id="btnSubmitKas" type="submit" class="bg-emerald-700 hover:bg-emerald-600 text-white text-sm px-4 py-2 rounded-lg font-medium">Simpan Mutasi</button>
         </form>
       </div>
     </section>
@@ -295,11 +295,11 @@
     </div>
   </div>
 
-  <!-- Modal Input Iuran -->
+  <!-- Modal Input / Koreksi Iuran -->
   <div id="modalIuran" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50 no-print">
     <div class="bg-white rounded-xl max-w-md w-full p-5 shadow-xl space-y-4">
       <div class="flex justify-between items-center">
-        <h3 class="font-bold text-slate-800">Catat Pembayaran Iuran</h3>
+        <h3 id="modalIuranTitle" class="font-bold text-slate-800">Catat Pembayaran Iuran</h3>
         <button onclick="closeModalIuran()" class="text-slate-400 hover:text-slate-600 text-xl">×</button>
       </div>
       <form id="formIuran" class="space-y-3">
@@ -330,7 +330,7 @@
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModalIuran()" class="px-4 py-2 text-sm border rounded-lg">Batal</button>
-          <button type="submit" class="px-4 py-2 text-sm bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg font-medium">Simpan ke Sheet</button>
+          <button id="btnSubmitIuran" type="submit" class="px-4 py-2 text-sm bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg font-medium">Simpan ke Sheet</button>
         </div>
       </form>
     </div>
@@ -341,7 +341,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzIxCRis6PBLHszY1yVOR-iCvq4a43Wtx8Vy5ZLdyjVhEI3UVTcdr8fBRgSquL5WOJd/exec";
-    const CACHE_KEY = "rw05_dashboard_cache_v2";
+    const CACHE_KEY = "rw05_dashboard_cache_v3";
     const PENGURUS_PIN = "0505";
 
     const DEFAULT_DATA = {
@@ -363,6 +363,8 @@
     let state = JSON.parse(localStorage.getItem(CACHE_KEY)) || DEFAULT_DATA;
     let isPengurusUnlocked = sessionStorage.getItem("rw05_pin_ok") === "1";
     let pendingAction = null;
+    let iuranMode = "tambah"; // "tambah" | "koreksi"
+    let koreksiTarget = null;
     let chartBulanan, chartStatus;
 
     const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
@@ -372,7 +374,7 @@
       const cleaned = kasArr.filter(k => {
         const noNum = Number(k.no);
         const posStr = String(k.pos || "").trim().toLowerCase();
-        return Number.isFinite(noNum) && noNum > 0 && posStr && posStr !== "pos kas" && !posStr.includes("buku mutasi");
+        return Number.isFinite(noNum) && noNum >= 1 && noNum <= 5 && posStr && posStr !== "pos kas" && !posStr.includes("buku mutasi");
       });
       return cleaned.length ? cleaned : DEFAULT_DATA.kas;
     }
@@ -386,20 +388,18 @@
 
     function updatePinUI() {
       const btn = document.getElementById("btnPin");
-      const hint = document.getElementById("kasLockHint");
-      const formInputs = document.querySelectorAll("#formKas input, #formKas select, #formKas button");
+      const adminEls = document.querySelectorAll(".admin-only");
+
+      adminEls.forEach(el => {
+        el.classList.toggle("hidden", !isPengurusUnlocked);
+      });
+
       if (isPengurusUnlocked) {
         btn.textContent = "🔓 Pengurus Aktif";
         btn.className = "bg-emerald-500/30 hover:bg-emerald-500/40 text-white border border-emerald-300/60 text-sm px-3 py-1.5 rounded-lg font-medium transition";
-        hint.textContent = "Terbuka — siap input mutasi";
-        hint.className = "text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full";
-        formInputs.forEach(el => el.disabled = false);
       } else {
-        btn.textContent = "🔒 Mode Pengurus";
-        btn.className = "bg-amber-500/20 hover:bg-amber-500/30 text-amber-100 border border-amber-300/40 text-sm px-3 py-1.5 rounded-lg font-medium transition";
-        hint.textContent = "Terkunci — aktifkan Mode Pengurus";
-        hint.className = "text-xs text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full";
-        formInputs.forEach(el => el.disabled = true);
+        btn.textContent = "🔒 Mode Baca";
+        btn.className = "bg-white/10 hover:bg-white/20 text-emerald-100 border border-emerald-300/30 text-sm px-3 py-1.5 rounded-lg font-medium transition";
       }
     }
 
@@ -408,7 +408,7 @@
         isPengurusUnlocked = false;
         sessionStorage.removeItem("rw05_pin_ok");
         updatePinUI();
-        showToast("Mode pengurus dikunci kembali.");
+        showToast("Kembali ke Mode Baca.");
       } else {
         openModalPin(null);
       }
@@ -518,6 +518,7 @@
             : w.status === "Kurang Bayar"
               ? "bg-amber-100 text-amber-700"
               : "bg-rose-100 text-rose-700";
+          const safeNama = encodeURIComponent(w.nama);
           tbodyW.innerHTML += `
             <tr class="hover:bg-slate-50">
               <td class="px-4 py-2.5">${w.no}</td>
@@ -526,8 +527,9 @@
               <td class="px-4 py-2.5 text-right">${rp(w.kebersihan)}</td>
               <td class="px-4 py-2.5 text-right font-semibold">${rp(w.total)}</td>
               <td class="px-4 py-2.5 text-center"><span class="text-xs px-2.5 py-1 rounded-full font-medium ${badgeCls}">${w.status}</span></td>
-              <td class="px-4 py-2.5 text-center no-print">
-                <button onclick="requirePengurus(() => openModalIuran('${w.nama.replace(/'/g, "\\'")}'))" class="text-xs text-emerald-700 hover:underline font-medium">Input</button>
+              <td class="px-4 py-2.5 text-center no-print admin-only ${isPengurusUnlocked ? "" : "hidden"} whitespace-nowrap space-x-2">
+                <button onclick="requirePengurus(() => openModalIuran('tambah', decodeURIComponent('${safeNama}')))" class="text-xs text-emerald-700 hover:underline font-medium">Input</button>
+                <button onclick="requirePengurus(() => openModalKoreksi(${w.no}))" class="text-xs text-amber-700 hover:underline font-medium">Koreksi</button>
               </td>
             </tr>`;
         });
@@ -589,12 +591,36 @@
     document.getElementById("searchWarga").addEventListener("input", renderAll);
     document.getElementById("filterStatus").addEventListener("change", renderAll);
 
-    function openModalIuran(nama = "") {
+    function openModalIuran(mode = "tambah", nama = "") {
+      iuranMode = mode;
+      koreksiTarget = null;
+      document.getElementById("modalIuranTitle").textContent = "Catat Pembayaran Iuran";
+      document.getElementById("btnSubmitIuran").textContent = "Simpan ke Sheet";
       document.getElementById("inNama").value = nama;
       document.getElementById("inTgl").value = new Date().toISOString().split("T")[0];
+      document.getElementById("inJimpitan").value = 5000;
+      document.getElementById("inKebersihan").value = 10000;
+      document.getElementById("inKet").value = "";
       document.getElementById("modalIuran").classList.remove("hidden");
       document.getElementById("modalIuran").classList.add("flex");
     }
+
+    function openModalKoreksi(noWarga) {
+      const w = state.warga.find(x => Number(x.no) === Number(noWarga));
+      if (!w) return;
+      iuranMode = "koreksi";
+      koreksiTarget = { namaLama: w.nama };
+      document.getElementById("modalIuranTitle").textContent = `Koreksi Iuran — ${w.nama}`;
+      document.getElementById("btnSubmitIuran").textContent = "Simpan Koreksi";
+      document.getElementById("inNama").value = w.nama;
+      document.getElementById("inTgl").value = new Date().toISOString().split("T")[0];
+      document.getElementById("inJimpitan").value = Number(w.jimpitan || 0);
+      document.getElementById("inKebersihan").value = Number(w.kebersihan || 0);
+      document.getElementById("inKet").value = "Koreksi via dashboard";
+      document.getElementById("modalIuran").classList.remove("hidden");
+      document.getElementById("modalIuran").classList.add("flex");
+    }
+
     function closeModalIuran() {
       document.getElementById("modalIuran").classList.add("hidden");
       document.getElementById("modalIuran").classList.remove("flex");
@@ -603,6 +629,9 @@
     document.getElementById("formIuran").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!isPengurusUnlocked) return openModalPin(null);
+
+      const btn = document.getElementById("btnSubmitIuran");
+      btn.disabled = true;
 
       const nama = document.getElementById("inNama").value.trim();
       const tanggal = document.getElementById("inTgl").value;
@@ -614,22 +643,45 @@
 
       const idx = state.warga.findIndex(w => w.nama.toLowerCase() === nama.toLowerCase());
       if (idx >= 0) {
-        state.warga[idx].jimpitan += jimpitan;
-        state.warga[idx].kebersihan += kebersihan;
-        state.warga[idx].total += total;
-        state.warga[idx].status = state.warga[idx].total >= 15000 ? "Lunas" : "Kurang Bayar";
+        if (iuranMode === "koreksi") {
+          state.warga[idx].jimpitan = jimpitan;
+          state.warga[idx].kebersihan = kebersihan;
+          state.warga[idx].total = total;
+          state.warga[idx].status = status;
+        } else {
+          state.warga[idx].jimpitan += jimpitan;
+          state.warga[idx].kebersihan += kebersihan;
+          state.warga[idx].total += total;
+          state.warga[idx].status = state.warga[idx].total >= 15000 ? "Lunas" : "Kurang Bayar";
+        }
       }
+
       localStorage.setItem(CACHE_KEY, JSON.stringify(state));
       closeModalIuran();
       renderAll();
+
+      const payload = iuranMode === "koreksi"
+        ? {
+            action: "koreksiIuran",
+            pin: PENGURUS_PIN,
+            namaLama: koreksiTarget ? koreksiTarget.namaLama : nama,
+            tanggal, nama, jimpitan, kebersihan, status, keterangan
+          }
+        : {
+            action: "tambahIuran",
+            pin: PENGURUS_PIN,
+            tanggal, nama, jimpitan, kebersihan, status, keterangan
+          };
 
       await fetch(API_URL, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "tambahIuran", tanggal, nama, jimpitan, kebersihan, status, keterangan })
+        body: JSON.stringify(payload)
       });
-      showToast("Iuran terkirim ke Google Sheets. Sinkronkan dalam 2 detik...");
+
+      btn.disabled = false;
+      showToast(iuranMode === "koreksi" ? "Koreksi terkirim ke Google Sheets." : "Iuran terkirim ke Google Sheets.");
       setTimeout(syncFromSheet, 2500);
     });
 
@@ -637,6 +689,9 @@
     document.getElementById("formKas").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!isPengurusUnlocked) return openModalPin(null);
+
+      const btn = document.getElementById("btnSubmitKas");
+      btn.disabled = true;
 
       const tanggal = document.getElementById("kasTgl").value;
       const posKas = document.getElementById("kasPos").value;
@@ -652,6 +707,7 @@
         k.keluar += pengeluaran;
         k.akhir = k.awal + k.masuk - k.keluar;
       }
+
       localStorage.setItem(CACHE_KEY, JSON.stringify(state));
       e.target.reset();
       document.getElementById("kasTgl").value = new Date().toISOString().split("T")[0];
@@ -661,9 +717,16 @@
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "tambahMutasiKas", tanggal, posKas, keterangan, pemasukan, pengeluaran })
+        body: JSON.stringify({
+          action: "tambahMutasiKas",
+          pin: PENGURUS_PIN,
+          tanggal, posKas, keterangan, pemasukan, pengeluaran
+        })
       });
+
+      btn.disabled = false;
       showToast("Mutasi kas terkirim ke Google Sheets.");
+      setTimeout(syncFromSheet, 2500);
     });
 
     updatePinUI();
