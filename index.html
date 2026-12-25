@@ -37,10 +37,10 @@
         </button>
       </div>
     </div>
-    <!-- Tabs (4 menu) -->
+    <!-- Tabs: Iuran Warga disembunyikan di Mode Baca -->
     <div class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto border-t border-emerald-700/60">
       <button data-tab="ringkasan" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-amber-400 text-white whitespace-nowrap">Ringkasan Utama</button>
-      <button data-tab="iuran" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-emerald-100 hover:text-white whitespace-nowrap">Iuran Warga (90)</button>
+      <button data-tab="iuran" class="tab-btn admin-only hidden px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-emerald-100 hover:text-white whitespace-nowrap">Iuran Warga (90)</button>
       <button data-tab="kas" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-emerald-100 hover:text-white whitespace-nowrap">Saldo Kas RW 05</button>
       <button data-tab="notulen" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-emerald-100 hover:text-white whitespace-nowrap">Notulen Rapat</button>
     </div>
@@ -86,8 +86,8 @@
       </div>
     </section>
 
-    <!-- TAB 2: IURAN WARGA -->
-    <section id="tab-iuran" class="tab-pane hidden space-y-4">
+    <!-- TAB 2: IURAN WARGA (KHUSUS PENGURUS) -->
+    <section id="tab-iuran" class="tab-pane admin-only hidden space-y-4">
       <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row gap-3 justify-between no-print">
         <div class="flex flex-1 gap-2">
           <input id="searchWarga" type="text" placeholder="Cari nama warga..." class="w-full sm:w-64 px-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -98,7 +98,7 @@
             <option value="Belum Bayar">Belum Bayar</option>
           </select>
         </div>
-        <button onclick="requirePengurus(() => openModalIuran('tambah'))" class="admin-only hidden bg-emerald-700 hover:bg-emerald-600 text-white text-sm px-4 py-2 rounded-lg font-medium">
+        <button onclick="requirePengurus(() => openModalIuran('tambah'))" class="bg-emerald-700 hover:bg-emerald-600 text-white text-sm px-4 py-2 rounded-lg font-medium">
           + Catat Pembayaran
         </button>
       </div>
@@ -113,7 +113,7 @@
               <th class="px-4 py-3 text-right">Kebersihan</th>
               <th class="px-4 py-3 text-right">Total</th>
               <th class="px-4 py-3 text-center">Status</th>
-              <th class="px-4 py-3 text-center no-print admin-only hidden">Aksi</th>
+              <th class="px-4 py-3 text-center no-print">Aksi</th>
             </tr>
           </thead>
           <tbody id="tbodyWarga" class="divide-y divide-slate-100"></tbody>
@@ -362,8 +362,9 @@
 
     let state = JSON.parse(localStorage.getItem(CACHE_KEY)) || DEFAULT_DATA;
     let isPengurusUnlocked = sessionStorage.getItem("rw05_pin_ok") === "1";
+    let activeTab = "ringkasan";
     let pendingAction = null;
-    let iuranMode = "tambah"; // "tambah" | "koreksi"
+    let iuranMode = "tambah";
     let koreksiTarget = null;
     let chartBulanan, chartStatus;
 
@@ -386,6 +387,25 @@
       setTimeout(() => t.classList.add("hidden"), 3000);
     }
 
+    function switchTab(tabName) {
+      if (tabName === "iuran" && !isPengurusUnlocked) {
+        tabName = "ringkasan";
+      }
+      activeTab = tabName;
+
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        const isActive = b.dataset.tab === activeTab;
+        b.classList.toggle("border-amber-400", isActive);
+        b.classList.toggle("text-white", isActive);
+        b.classList.toggle("border-transparent", !isActive);
+        b.classList.toggle("text-emerald-100", !isActive);
+      });
+
+      document.querySelectorAll(".tab-pane").forEach(p => {
+        p.classList.toggle("hidden", p.id !== "tab-" + activeTab);
+      });
+    }
+
     function updatePinUI() {
       const btn = document.getElementById("btnPin");
       const adminEls = document.querySelectorAll(".admin-only");
@@ -400,6 +420,7 @@
       } else {
         btn.textContent = "🔒 Mode Baca";
         btn.className = "bg-white/10 hover:bg-white/20 text-emerald-100 border border-emerald-300/30 text-sm px-3 py-1.5 rounded-lg font-medium transition";
+        if (activeTab === "iuran") switchTab("ringkasan");
       }
     }
 
@@ -527,7 +548,7 @@
               <td class="px-4 py-2.5 text-right">${rp(w.kebersihan)}</td>
               <td class="px-4 py-2.5 text-right font-semibold">${rp(w.total)}</td>
               <td class="px-4 py-2.5 text-center"><span class="text-xs px-2.5 py-1 rounded-full font-medium ${badgeCls}">${w.status}</span></td>
-              <td class="px-4 py-2.5 text-center no-print admin-only ${isPengurusUnlocked ? "" : "hidden"} whitespace-nowrap space-x-2">
+              <td class="px-4 py-2.5 text-center no-print whitespace-nowrap space-x-2">
                 <button onclick="requirePengurus(() => openModalIuran('tambah', decodeURIComponent('${safeNama}')))" class="text-xs text-emerald-700 hover:underline font-medium">Input</button>
                 <button onclick="requirePengurus(() => openModalKoreksi(${w.no}))" class="text-xs text-amber-700 hover:underline font-medium">Koreksi</button>
               </td>
@@ -576,16 +597,7 @@
     }
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => {
-          b.classList.remove("border-amber-400", "text-white");
-          b.classList.add("border-transparent", "text-emerald-100");
-        });
-        btn.classList.add("border-amber-400", "text-white");
-        btn.classList.remove("border-transparent", "text-emerald-100");
-        document.querySelectorAll(".tab-pane").forEach(p => p.classList.add("hidden"));
-        document.getElementById("tab-" + btn.dataset.tab).classList.remove("hidden");
-      });
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
     document.getElementById("searchWarga").addEventListener("input", renderAll);
@@ -730,6 +742,7 @@
     });
 
     updatePinUI();
+    switchTab("ringkasan");
     renderAll();
     syncFromSheet();
   </script>
