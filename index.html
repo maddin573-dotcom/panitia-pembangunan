@@ -26,6 +26,9 @@
         <span id="connBadge" class="text-xs px-3 py-1.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40 font-medium">
           Menghubungkan...
         </span>
+        <button id="btnPin" onclick="togglePinMode()" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-100 border border-amber-300/40 text-sm px-3 py-1.5 rounded-lg font-medium transition">
+          🔒 Mode Pengurus
+        </button>
         <button onclick="syncFromSheet()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm px-3 py-1.5 rounded-lg font-medium transition">
           ↻ Sinkronkan
         </button>
@@ -34,13 +37,12 @@
         </button>
       </div>
     </div>
-    <!-- Tabs -->
+    <!-- Tabs (4 menu, tanpa Laporan WhatsApp) -->
     <div class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto border-t border-emerald-700/60">
       <button data-tab="ringkasan" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-amber-400 text-white whitespace-nowrap">Ringkasan Utama</button>
       <button data-tab="iuran" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-emerald-100 hover:text-white whitespace-nowrap">Iuran Warga (90)</button>
       <button data-tab="kas" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-emerald-100 hover:text-white whitespace-nowrap">Saldo Kas RW 05</button>
       <button data-tab="notulen" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-emerald-100 hover:text-white whitespace-nowrap">Notulen Rapat</button>
-      <button data-tab="wa" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-emerald-100 hover:text-white whitespace-nowrap">Laporan WhatsApp</button>
     </div>
   </header>
 
@@ -50,22 +52,25 @@
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
           <p class="text-xs text-slate-500 font-medium">Total Pemasukan Iuran</p>
-          <p id="kpiIuran" class="text-xl font-bold text-emerald-700 mt-1">Rp 75.000</p>
-          <p class="text-xs text-slate-400 mt-1">Periode aktif</p>
+          <p id="kpiIuran" class="text-xl font-bold text-emerald-700 mt-1">Rp 0</p>
+          <div class="mt-2 pt-2 border-t border-slate-100 text-xs space-y-0.5 text-slate-600">
+            <div class="flex justify-between"><span>Jimpitan</span><span id="kpiJimpitan" class="font-semibold text-emerald-800">Rp 0</span></div>
+            <div class="flex justify-between"><span>Kebersihan</span><span id="kpiKebersihan" class="font-semibold text-amber-700">Rp 0</span></div>
+          </div>
         </div>
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
           <p class="text-xs text-slate-500 font-medium">Warga Lunas</p>
-          <p id="kpiLunas" class="text-xl font-bold text-emerald-700 mt-1">5 / 90</p>
-          <p id="kpiKepatuhan" class="text-xs text-amber-600 font-medium mt-1">Kepatuhan 5,6%</p>
+          <p id="kpiLunas" class="text-xl font-bold text-emerald-700 mt-1">0 / 0</p>
+          <p id="kpiKepatuhan" class="text-xs text-amber-600 font-medium mt-1">Kepatuhan 0%</p>
         </div>
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
           <p class="text-xs text-slate-500 font-medium">Total Saldo Akhir Kas</p>
-          <p id="kpiKas" class="text-xl font-bold text-slate-800 mt-1">Rp 21.128.700</p>
+          <p id="kpiKas" class="text-xl font-bold text-slate-800 mt-1">Rp 0</p>
           <p class="text-xs text-slate-400 mt-1">5 pos kas aktif</p>
         </div>
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
           <p class="text-xs text-slate-500 font-medium">Belum Bayar</p>
-          <p id="kpiBelum" class="text-xl font-bold text-rose-600 mt-1">85</p>
+          <p id="kpiBelum" class="text-xl font-bold text-rose-600 mt-1">0</p>
           <p class="text-xs text-slate-400 mt-1">Warga terdata</p>
         </div>
       </div>
@@ -94,7 +99,7 @@
             <option value="Belum Bayar">Belum Bayar</option>
           </select>
         </div>
-        <button onclick="openModalIuran()" class="bg-emerald-700 hover:bg-emerald-600 text-white text-sm px-4 py-2 rounded-lg font-medium">
+        <button onclick="requirePengurus(() => openModalIuran())" class="bg-emerald-700 hover:bg-emerald-600 text-white text-sm px-4 py-2 rounded-lg font-medium">
           + Catat Pembayaran
         </button>
       </div>
@@ -117,10 +122,10 @@
       </div>
     </section>
 
-    <!-- TAB 3: SALDO KAS -->
+    <!-- TAB 3: SALDO KAS (hanya masing-masing bagian) -->
     <section id="tab-kas" class="tab-pane hidden space-y-6">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-        <div class="p-4 border-b"><h2 class="font-semibold text-slate-800">Posisi Saldo 5 Pos Kas RW 05</h2></div>
+        <div class="p-4 border-b"><h2 class="font-semibold text-slate-800">Saldo Masing-Masing Bagian Kas RW 05</h2></div>
         <table class="w-full text-sm text-left">
           <thead class="bg-slate-100 text-slate-600 uppercase text-xs">
             <tr>
@@ -133,17 +138,14 @@
             </tr>
           </thead>
           <tbody id="tbodyKas" class="divide-y divide-slate-100"></tbody>
-          <tfoot class="bg-emerald-50 font-bold text-emerald-900">
-            <tr>
-              <td colspan="5" class="px-4 py-3 text-right">TOTAL SALDO AKHIR KAS RW 05</td>
-              <td id="totalKasCell" class="px-4 py-3 text-right">Rp 21.128.700</td>
-            </tr>
-          </tfoot>
         </table>
       </div>
 
-      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
-        <h3 class="font-semibold text-slate-800 mb-3">Form Mutasi Kas Masuk / Keluar</h3>
+      <div id="boxFormKas" class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-semibold text-slate-800">Form Mutasi Kas Masuk / Keluar</h3>
+          <span id="kasLockHint" class="text-xs text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full">Terkunci — aktifkan Mode Pengurus</span>
+        </div>
         <form id="formKas" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <input type="date" id="kasTgl" required class="px-3 py-2 text-sm border rounded-lg" />
           <select id="kasPos" required class="px-3 py-2 text-sm border rounded-lg">
@@ -186,27 +188,24 @@
         </ol>
       </div>
     </section>
-
-    <!-- TAB 5: WHATSAPP -->
-    <section id="tab-wa" class="tab-pane hidden space-y-4">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col gap-3">
-          <div class="flex justify-between items-center">
-            <h3 class="font-semibold text-slate-800 text-sm">Format 1: Laporan Lengkap</h3>
-            <button onclick="copyWA('waLengkap')" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs px-3 py-1.5 rounded-lg">Salin Teks</button>
-          </div>
-          <textarea id="waLengkap" rows="16" readonly class="w-full text-xs font-mono bg-slate-50 p-3 border rounded-lg"></textarea>
-        </div>
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col gap-3">
-          <div class="flex justify-between items-center">
-            <h3 class="font-semibold text-slate-800 text-sm">Format 2: Laporan Singkat</h3>
-            <button onclick="copyWA('waSingkat')" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs px-3 py-1.5 rounded-lg">Salin Teks</button>
-          </div>
-          <textarea id="waSingkat" rows="16" readonly class="w-full text-xs font-mono bg-slate-50 p-3 border rounded-lg"></textarea>
-        </div>
-      </div>
-    </section>
   </main>
+
+  <!-- Modal PIN Pengurus -->
+  <div id="modalPin" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50 no-print">
+    <div class="bg-white rounded-xl max-w-xs w-full p-5 shadow-xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-slate-800">PIN Pengurus</h3>
+        <button onclick="closeModalPin()" class="text-slate-400 hover:text-slate-600 text-xl">×</button>
+      </div>
+      <form id="formPin" class="space-y-3">
+        <input type="password" id="inputPin" inputmode="numeric" maxlength="8" placeholder="Masukkan PIN" required class="w-full px-3 py-2 text-sm border rounded-lg text-center tracking-widest" />
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeModalPin()" class="px-3 py-2 text-sm border rounded-lg">Batal</button>
+          <button type="submit" class="px-4 py-2 text-sm bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg font-medium">Buka Kunci</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Modal Input Iuran -->
   <div id="modalIuran" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50 no-print">
@@ -253,9 +252,9 @@
   <div id="toast" class="fixed bottom-4 right-4 bg-slate-900 text-white text-sm px-4 py-2.5 rounded-lg shadow-lg hidden z-50 no-print"></div>
 
   <script>
-    // TEMPEL URL WEB APP APPS SCRIPT (/exec) ANDA DI BAWAH INI
     const API_URL = "https://script.google.com/macros/s/AKfycbzIxCRis6PBLHszY1yVOR-iCvq4a43Wtx8Vy5ZLdyjVhEI3UVTcdr8fBRgSquL5WOJd/exec";
     const CACHE_KEY = "rw05_dashboard_cache_v1";
+    const PENGURUS_PIN = "0505"; // Ganti PIN pengurus sesuai kebutuhan
 
     const DEFAULT_DATA = {
       kas: [
@@ -270,16 +269,12 @@
         { bulan: "Nov", jimpitan: 415000, kebersihan: 790000, total: 1205000 },
         { bulan: "Des", jimpitan: 5000, kebersihan: 10000, total: 15000 }
       ],
-      warga: [
-        { no: 1, nama: "Mulyadi", jimpitan: 0, kebersihan: 0, total: 0, status: "Belum Bayar" },
-        { no: 2, nama: "Agus Prasetyo", jimpitan: 0, kebersihan: 0, total: 0, status: "Belum Bayar" },
-        { no: 3, nama: "Iksan/Endah", jimpitan: 5000, kebersihan: 10000, total: 15000, status: "Lunas" },
-        { no: 4, nama: "M. Aulia Rahmadi", jimpitan: 0, kebersihan: 0, total: 0, status: "Belum Bayar" },
-        { no: 5, nama: "M. Aulia Rahman", jimpitan: 5000, kebersihan: 10000, total: 15000, status: "Lunas" }
-      ]
+      warga: []
     };
 
     let state = JSON.parse(localStorage.getItem(CACHE_KEY)) || DEFAULT_DATA;
+    let isPengurusUnlocked = sessionStorage.getItem("rw05_pin_ok") === "1";
+    let pendingAction = null;
     let chartBulanan, chartStatus;
 
     const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
@@ -290,6 +285,74 @@
       t.classList.remove("hidden");
       setTimeout(() => t.classList.add("hidden"), 3000);
     }
+
+    function updatePinUI() {
+      const btn = document.getElementById("btnPin");
+      const hint = document.getElementById("kasLockHint");
+      const formInputs = document.querySelectorAll("#formKas input, #formKas select, #formKas button");
+      if (isPengurusUnlocked) {
+        btn.textContent = "🔓 Pengurus Aktif";
+        btn.className = "bg-emerald-500/30 hover:bg-emerald-500/40 text-white border border-emerald-300/60 text-sm px-3 py-1.5 rounded-lg font-medium transition";
+        hint.textContent = "Terbuka — siap input mutasi";
+        hint.className = "text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full";
+        formInputs.forEach(el => el.disabled = false);
+      } else {
+        btn.textContent = "🔒 Mode Pengurus";
+        btn.className = "bg-amber-500/20 hover:bg-amber-500/30 text-amber-100 border border-amber-300/40 text-sm px-3 py-1.5 rounded-lg font-medium transition";
+        hint.textContent = "Terkunci — aktifkan Mode Pengurus";
+        hint.className = "text-xs text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full";
+        formInputs.forEach(el => el.disabled = true);
+      }
+    }
+
+    function togglePinMode() {
+      if (isPengurusUnlocked) {
+        isPengurusUnlocked = false;
+        sessionStorage.removeItem("rw05_pin_ok");
+        updatePinUI();
+        showToast("Mode pengurus dikunci kembali.");
+      } else {
+        openModalPin(null);
+      }
+    }
+
+    function requirePengurus(fn) {
+      if (isPengurusUnlocked) {
+        fn();
+      } else {
+        openModalPin(fn);
+      }
+    }
+
+    function openModalPin(cb) {
+      pendingAction = cb;
+      document.getElementById("inputPin").value = "";
+      document.getElementById("modalPin").classList.remove("hidden");
+      document.getElementById("modalPin").classList.add("flex");
+      document.getElementById("inputPin").focus();
+    }
+
+    function closeModalPin() {
+      pendingAction = null;
+      document.getElementById("modalPin").classList.add("hidden");
+      document.getElementById("modalPin").classList.remove("flex");
+    }
+
+    document.getElementById("formPin").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const pin = document.getElementById("inputPin").value.trim();
+      if (pin === PENGURUS_PIN) {
+        isPengurusUnlocked = true;
+        sessionStorage.setItem("rw05_pin_ok", "1");
+        const cb = pendingAction;
+        closeModalPin();
+        updatePinUI();
+        showToast("Mode pengurus aktif.");
+        if (typeof cb === "function") cb();
+      } else {
+        showToast("PIN salah.");
+      }
+    });
 
     function setBadge(mode) {
       const b = document.getElementById("connBadge");
@@ -303,11 +366,6 @@
     }
 
     async function syncFromSheet() {
-      if (!API_URL || API_URL.includes("TEMPEL_URL")) {
-        setBadge("cache");
-        renderAll();
-        return;
-      }
       try {
         const res = await fetch(`${API_URL}?t=${Date.now()}`, { cache: "no-store" });
         const data = await res.json();
@@ -331,6 +389,8 @@
     }
 
     function renderAll() {
+      const totalJimpitan = state.warga.reduce((s, w) => s + Number(w.jimpitan || 0), 0);
+      const totalKebersihan = state.warga.reduce((s, w) => s + Number(w.kebersihan || 0), 0);
       const totalIuran = state.warga.reduce((s, w) => s + Number(w.total || 0), 0);
       const lunas = state.warga.filter(w => w.status === "Lunas").length;
       const belum = state.warga.filter(w => w.status === "Belum Bayar").length;
@@ -338,6 +398,8 @@
       const totalKas = state.kas.reduce((s, k) => s + Number(k.akhir || 0), 0);
 
       document.getElementById("kpiIuran").textContent = rp(totalIuran);
+      document.getElementById("kpiJimpitan").textContent = rp(totalJimpitan);
+      document.getElementById("kpiKebersihan").textContent = rp(totalKebersihan);
       document.getElementById("kpiLunas").textContent = `${lunas} / ${state.warga.length}`;
       document.getElementById("kpiKepatuhan").textContent = `Kepatuhan ${((lunas / (state.warga.length || 1)) * 100).toFixed(1)}%`;
       document.getElementById("kpiKas").textContent = rp(totalKas);
@@ -365,15 +427,14 @@
               <td class="px-4 py-2.5 text-right font-semibold">${rp(w.total)}</td>
               <td class="px-4 py-2.5 text-center"><span class="text-xs px-2.5 py-1 rounded-full font-medium ${badgeCls}">${w.status}</span></td>
               <td class="px-4 py-2.5 text-center no-print">
-                <button onclick="openModalIuran('${w.nama.replace(/'/g, "\\'")}')" class="text-xs text-emerald-700 hover:underline font-medium">Input</button>
+                <button onclick="requirePengurus(() => openModalIuran('${w.nama.replace(/'/g, "\\'")}'))" class="text-xs text-emerald-700 hover:underline font-medium">Input</button>
               </td>
             </tr>`;
         });
 
-      // Datalist
       document.getElementById("listWarga").innerHTML = state.warga.map(w => `<option value="${w.nama}">`).join("");
 
-      // Tabel Kas
+      // Tabel Kas (masing-masing bagian saja)
       const tbodyK = document.getElementById("tbodyKas");
       tbodyK.innerHTML = "";
       state.kas.forEach(k => {
@@ -387,38 +448,6 @@
             <td class="px-4 py-2.5 text-right font-bold">${rp(k.akhir)}</td>
           </tr>`;
       });
-      document.getElementById("totalKasCell").textContent = rp(totalKas);
-
-      // Laporan WA
-      const kasLines = state.kas.map(k => `${k.no}. ${k.pos}: ${rp(k.akhir)}`).join("\n");
-      const belumLines = state.warga.filter(w => w.status !== "Lunas").map(w => `• ${w.nama} (${w.status})`).join("\n");
-      document.getElementById("waLengkap").value =
-`*LAPORAN PERKEMBANGAN IURAN & KAS RW 05 TEGALMULYO*
-
-📊 *RINGKASAN IURAN WARGA*
-• Total Warga Terdata: ${state.warga.length} Warga
-• Sudah Lunas: ${lunas} Warga
-• Belum Lengkap: ${kurang} Warga
-• Belum Bayar: ${belum} Warga
-• Total Pemasukan Iuran: ${rp(totalIuran)}
-
-💰 *POSISI SALDO AKHIR KAS RW 05*
-${kasLines}
-
-👥 *DAFTAR WARGA BELUM LUNAS*
-${belumLines || "Tidak ada"}
-
-- Pengurus RW 05 Tegalmulyo -`;
-
-      document.getElementById("waSingkat").value =
-`*RINGKASAN IURAN & KAS RW 05 TEGALMULYO*
-• Lunas: ${lunas} / ${state.warga.length} Warga
-• Belum Bayar: ${belum} Warga
-• Total Iuran Terkumpul: ${rp(totalIuran)}
-
-💰 *SALDO KAS RW 05*
-${kasLines}
-*Total:* ${rp(totalKas)}`;
 
       // Charts
       const bul = state.bulanan.filter(b => b.total > 0 || ["Okt", "Nov", "Des"].includes(b.bulan));
@@ -477,6 +506,8 @@ ${kasLines}
 
     document.getElementById("formIuran").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!isPengurusUnlocked) return openModalPin(null);
+
       const nama = document.getElementById("inNama").value.trim();
       const tanggal = document.getElementById("inTgl").value;
       const jimpitan = Number(document.getElementById("inJimpitan").value || 0);
@@ -496,24 +527,22 @@ ${kasLines}
       closeModalIuran();
       renderAll();
 
-      if (API_URL && !API_URL.includes("TEMPEL_URL")) {
-        await fetch(API_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "tambahIuran", tanggal, nama, jimpitan, kebersihan, status, keterangan })
-        });
-        showToast("Iuran terkirim ke Google Sheets. Sinkronkan dalam 2 detik...");
-        setTimeout(syncFromSheet, 2500);
-      } else {
-        showToast("Tersimpan lokal (API_URL belum diisi).");
-      }
+      await fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "tambahIuran", tanggal, nama, jimpitan, kebersihan, status, keterangan })
+      });
+      showToast("Iuran terkirim ke Google Sheets. Sinkronkan dalam 2 detik...");
+      setTimeout(syncFromSheet, 2500);
     });
 
     // Form Kas
     document.getElementById("kasTgl").value = new Date().toISOString().split("T")[0];
     document.getElementById("formKas").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!isPengurusUnlocked) return openModalPin(null);
+
       const tanggal = document.getElementById("kasTgl").value;
       const posKas = document.getElementById("kasPos").value;
       const jenis = document.getElementById("kasJenis").value;
@@ -533,26 +562,16 @@ ${kasLines}
       document.getElementById("kasTgl").value = new Date().toISOString().split("T")[0];
       renderAll();
 
-      if (API_URL && !API_URL.includes("TEMPEL_URL")) {
-        await fetch(API_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "tambahMutasiKas", tanggal, posKas, keterangan, pemasukan, pengeluaran })
-        });
-        showToast("Mutasi kas terkirim ke Google Sheets.");
-      } else {
-        showToast("Mutasi kas tersimpan lokal.");
-      }
+      await fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "tambahMutasiKas", tanggal, posKas, keterangan, pemasukan, pengeluaran })
+      });
+      showToast("Mutasi kas terkirim ke Google Sheets.");
     });
 
-    function copyWA(id) {
-      const el = document.getElementById(id);
-      el.select();
-      navigator.clipboard.writeText(el.value);
-      showToast("Teks WhatsApp berhasil disalin!");
-    }
-
+    updatePinUI();
     renderAll();
     syncFromSheet();
   </script>
