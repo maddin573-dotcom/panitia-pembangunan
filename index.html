@@ -37,7 +37,7 @@
         </button>
       </div>
     </div>
-    <!-- Tabs (4 menu, tanpa Laporan WhatsApp) -->
+    <!-- Tabs (4 menu) -->
     <div class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto border-t border-emerald-700/60">
       <button data-tab="ringkasan" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-amber-400 text-white whitespace-nowrap">Ringkasan Utama</button>
       <button data-tab="iuran" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-emerald-100 hover:text-white whitespace-nowrap">Iuran Warga (90)</button>
@@ -49,7 +49,7 @@
   <main class="max-w-7xl mx-auto px-4 py-6">
     <!-- TAB 1: RINGKASAN -->
     <section id="tab-ringkasan" class="tab-pane space-y-6">
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
           <p class="text-xs text-slate-500 font-medium">Total Pemasukan Iuran</p>
           <p id="kpiIuran" class="text-xl font-bold text-emerald-700 mt-1">Rp 0</p>
@@ -64,9 +64,8 @@
           <p id="kpiKepatuhan" class="text-xs text-amber-600 font-medium mt-1">Kepatuhan 0%</p>
         </div>
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-          <p class="text-xs text-slate-500 font-medium">Total Saldo Akhir Kas</p>
-          <p id="kpiKas" class="text-xl font-bold text-slate-800 mt-1">Rp 0</p>
-          <p class="text-xs text-slate-400 mt-1">5 pos kas aktif</p>
+          <p class="text-xs text-slate-500 font-medium">Saldo Akhir Masing-Masing Kas</p>
+          <div id="kpiKasRinci" class="mt-2 space-y-1 text-xs text-slate-700"></div>
         </div>
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
           <p class="text-xs text-slate-500 font-medium">Belum Bayar</p>
@@ -122,7 +121,7 @@
       </div>
     </section>
 
-    <!-- TAB 3: SALDO KAS (hanya masing-masing bagian) -->
+    <!-- TAB 3: SALDO KAS -->
     <section id="tab-kas" class="tab-pane hidden space-y-6">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
         <div class="p-4 border-b"><h2 class="font-semibold text-slate-800">Saldo Masing-Masing Bagian Kas RW 05</h2></div>
@@ -166,26 +165,115 @@
       </div>
     </section>
 
-    <!-- TAB 4: NOTULEN -->
+    <!-- TAB 4: NOTULEN (LENGKAP) -->
     <section id="tab-notulen" class="tab-pane hidden space-y-4">
-      <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
-        <div class="border-b pb-3">
-          <h2 class="text-lg font-bold text-emerald-900">NOTULEN PERTEMUAN RUTIN</h2>
-          <p class="text-sm text-slate-500">Nomor Agenda: 12 / XI / PP / 2026</p>
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-5">
+        <div class="border-b pb-3 text-center sm:text-left">
+          <h2 class="text-lg font-bold text-emerald-900">PANITIA PEMBANGUNAN DUKUH TEGALMULYO</h2>
+          <p class="text-xs text-slate-500">Desa Polan – Kec. Polanharjo – Kab. Klaten | Sekretariat: Dukuh Tegalmulyo, Kode Pos 57474</p>
+          <h3 class="text-base font-bold text-slate-800 mt-3">NOTULEN RAPAT / PERTEMUAN RUTIN</h3>
+          <p class="text-sm text-slate-600">Nomor Agenda: <strong>12 / XI / PP / 2026</strong></p>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm bg-slate-50 p-4 rounded-lg">
-          <p><strong>Acara:</strong> Pertemuan Rutin Malem Seloso Kliwon</p>
-          <p><strong>Pimpinan Rapat:</strong> Bapak H. Zainal Abidin</p>
-          <p><strong>Hari, Tanggal:</strong> Senin, 28 Desember 2026 (19.30 WIB)</p>
-          <p><strong>Notulis:</strong> Muh. Zainudin</p>
+
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800">I. Identitas & Keterangan Pertemuan</h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm bg-slate-50 p-4 rounded-lg border border-slate-200">
+            <div class="space-y-1">
+              <p><strong>Acara / Agenda:</strong> Pertemuan Rutin Malem Seloso Kliwon</p>
+              <p><strong>Hari, Tanggal:</strong> Senin, 28 Desember 2026</p>
+              <p><strong>Waktu Pertemuan:</strong> 19.30 WIB s.d. Selesai</p>
+              <p><strong>Tempat Acara:</strong> Di Rumah Bapak Seno Hariwibowo</p>
+              <p><strong>Pimpinan Rapat:</strong> Bapak H. Zainal Abidin (Ketua Panitia)</p>
+            </div>
+            <div class="space-y-1">
+              <p><strong>Peserta Terdaftar:</strong> 34 Orang</p>
+              <p><strong>Jumlah Hadir:</strong> 15 Orang</p>
+              <p><strong>Belum Tanda Tangan:</strong> 19 Orang</p>
+              <p><strong>Tingkat Kehadiran:</strong> 44%</p>
+              <p><strong>Notulis Pertemuan:</strong> Muh. Zainudin</p>
+            </div>
+          </div>
         </div>
-        <ol class="list-decimal list-inside space-y-2 text-sm text-slate-700">
-          <li><strong>Pembukaan:</strong> Pertemuan dibuka oleh Ketua Panitia dengan doa bersama serta pengantar agenda musyawarah rutin.</li>
-          <li><strong>Laporan Kas & Keuangan Pembangunan:</strong> Bendahara menyampaikan rincian saldo kas masuk, pengeluaran belanja material, dan sisa anggaran.</li>
-          <li><strong>Pembahasan Teknis Pembangunan:</strong> Evaluasi kemajuan fisik pekerjaan, stok material di lokasi, dan jadwal gotong royong warga.</li>
-          <li><strong>Lain-lain & Usulan Warga:</strong> Aspirasi warga terkait akses jalan, ketertiban lingkungan, dan usulan teknis pendukung.</li>
-          <li><strong>Penutup & Kesimpulan:</strong> Seluruh keputusan disepakati secara musyawarah mufakat dan ditutup dengan doa bersama.</li>
-        </ol>
+
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800">II. Susunan Acara & Pembahasan Rapat</h4>
+          <div class="overflow-x-auto border border-slate-200 rounded-lg">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
+                <tr>
+                  <th class="px-3 py-2.5 w-12">No.</th>
+                  <th class="px-3 py-2.5">Topik / Agenda Pembahasan</th>
+                  <th class="px-3 py-2.5">Uraian Pembahasan & Keputusan Rapat</th>
+                  <th class="px-3 py-2.5">Penanggung Jawab</th>
+                  <th class="px-3 py-2.5 whitespace-nowrap">Target Waktu</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="px-3 py-2.5">1</td>
+                  <td class="px-3 py-2.5 font-medium">Pembukaan</td>
+                  <td class="px-3 py-2.5">Pembukaan dipimpin oleh Ketua Panitia / Pembawa Acara dengan doa bersama dan pengantar agenda musyawarah. Rapat dinyatakan sah.</td>
+                  <td class="px-3 py-2.5">Ketua Panitia / Protokol</td>
+                  <td class="px-3 py-2.5 whitespace-nowrap">19.30 – 19.45 WIB</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5">2</td>
+                  <td class="px-3 py-2.5 font-medium">Laporan Kas & Keuangan Pembangunan</td>
+                  <td class="px-3 py-2.5">Penyampaian rincian saldo kas masuk, pengeluaran belanja material, sisa anggaran kas pembangunan, dan transparansi laporan. Diterima peserta rapat.</td>
+                  <td class="px-3 py-2.5">Bendahara Pembangunan</td>
+                  <td class="px-3 py-2.5 whitespace-nowrap">19.45 – 20.15 WIB</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5">3</td>
+                  <td class="px-3 py-2.5 font-medium">Pembahasan Teknis Pembangunan</td>
+                  <td class="px-3 py-2.5">Evaluasi kemajuan fisik pekerjaan, stok material di lokasi, pengaturan jadwal gotong royong warga, dan tindak lanjut teknis sesuai rencana.</td>
+                  <td class="px-3 py-2.5">Seksi Pembangunan / Teknis</td>
+                  <td class="px-3 py-2.5 whitespace-nowrap">20.15 – 21.00 WIB</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5">4</td>
+                  <td class="px-3 py-2.5 font-medium">Lain-lain & Usulan Warga</td>
+                  <td class="px-3 py-2.5">Aspirasi warga terkait kelancaran akses jalan selama pembangunan, ketertiban lingkungan, dan usulan teknis pendukung dicatat untuk ditindaklanjuti.</td>
+                  <td class="px-3 py-2.5">Peserta Rapat & Seksi Terkait</td>
+                  <td class="px-3 py-2.5 whitespace-nowrap">21.00 – 21.30 WIB</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5">5</td>
+                  <td class="px-3 py-2.5 font-medium">Penutup & Kesimpulan</td>
+                  <td class="px-3 py-2.5">Penetapan kesimpulan musyawarah, komitmen bersama terhadap hasil rapat pembangunan, dan doa penutup. Disepakati secara musyawarah mufakat.</td>
+                  <td class="px-3 py-2.5">Pimpinan Rapat</td>
+                  <td class="px-3 py-2.5 whitespace-nowrap">21.30 WIB – Selesai</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800">III. Catatan Tambahan & Rencana Pertemuan Berikutnya</h4>
+          <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 text-sm space-y-2 text-slate-700">
+            <p><strong>Rencana Pertemuan Berikutnya:</strong> Pertemuan Rutin Malem Seloso Kliwon bulan berikutnya (tempat menyesuaikan jadwal giliran warga).</p>
+            <p><strong>Tindak Lanjut Utama:</strong> (1) Pengadaan material semen dan pasir sesuai arahan seksi teknis; (2) Sosialisasi jadwal kerja bakti swadaya warga.</p>
+            <p><strong>Catatan Notulis:</strong> Seluruh keputusan disepakati secara musyawarah mufakat. Rekap daftar presensi peserta terlampir resmi.</p>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm text-center">
+          <div>
+            <p class="text-slate-500">Mengetahui,</p>
+            <p class="font-semibold text-slate-800">Ketua Rukun Warga (RW)</p>
+            <div class="h-14"></div>
+            <p class="font-bold underline">SUYANTO</p>
+            <p class="text-xs text-slate-500">Ketua RW Dukuh Tegalmulyo</p>
+          </div>
+          <div>
+            <p class="text-slate-500">Tegalmulyo, 28 Desember 2026</p>
+            <p class="font-semibold text-slate-800">Notulis / Sekretaris II</p>
+            <div class="h-14"></div>
+            <p class="font-bold underline">MUH. ZAINUDIN</p>
+            <p class="text-xs text-slate-500">Sekretaris II Panitia Pembangunan</p>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -253,8 +341,8 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzIxCRis6PBLHszY1yVOR-iCvq4a43Wtx8Vy5ZLdyjVhEI3UVTcdr8fBRgSquL5WOJd/exec";
-    const CACHE_KEY = "rw05_dashboard_cache_v1";
-    const PENGURUS_PIN = "0505"; // Ganti PIN pengurus sesuai kebutuhan
+    const CACHE_KEY = "rw05_dashboard_cache_v2";
+    const PENGURUS_PIN = "0505";
 
     const DEFAULT_DATA = {
       kas: [
@@ -278,6 +366,16 @@
     let chartBulanan, chartStatus;
 
     const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+
+    function sanitizeKas(kasArr) {
+      if (!Array.isArray(kasArr)) return DEFAULT_DATA.kas;
+      const cleaned = kasArr.filter(k => {
+        const noNum = Number(k.no);
+        const posStr = String(k.pos || "").trim().toLowerCase();
+        return Number.isFinite(noNum) && noNum > 0 && posStr && posStr !== "pos kas" && !posStr.includes("buku mutasi");
+      });
+      return cleaned.length ? cleaned : DEFAULT_DATA.kas;
+    }
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -317,11 +415,8 @@
     }
 
     function requirePengurus(fn) {
-      if (isPengurusUnlocked) {
-        fn();
-      } else {
-        openModalPin(fn);
-      }
+      if (isPengurusUnlocked) fn();
+      else openModalPin(fn);
     }
 
     function openModalPin(cb) {
@@ -372,16 +467,18 @@
         if (data && Array.isArray(data.warga) && data.warga.length > 0) {
           state = {
             warga: data.warga,
-            kas: (data.kas && data.kas.length) ? data.kas : state.kas,
+            kas: sanitizeKas(data.kas),
             bulanan: (data.bulanan && data.bulanan.length) ? data.bulanan : state.bulanan
           };
           localStorage.setItem(CACHE_KEY, JSON.stringify(state));
           setBadge("live");
           showToast("Sinkronisasi Google Sheets berhasil.");
         } else {
+          state.kas = sanitizeKas(state.kas);
           setBadge("cache");
         }
       } catch (e) {
+        state.kas = sanitizeKas(state.kas);
         setBadge("cache");
         showToast("Gagal konek ke Sheet, memakai data lokal.");
       }
@@ -389,21 +486,26 @@
     }
 
     function renderAll() {
+      state.kas = sanitizeKas(state.kas);
+
       const totalJimpitan = state.warga.reduce((s, w) => s + Number(w.jimpitan || 0), 0);
       const totalKebersihan = state.warga.reduce((s, w) => s + Number(w.kebersihan || 0), 0);
       const totalIuran = state.warga.reduce((s, w) => s + Number(w.total || 0), 0);
       const lunas = state.warga.filter(w => w.status === "Lunas").length;
       const belum = state.warga.filter(w => w.status === "Belum Bayar").length;
       const kurang = state.warga.length - lunas - belum;
-      const totalKas = state.kas.reduce((s, k) => s + Number(k.akhir || 0), 0);
 
       document.getElementById("kpiIuran").textContent = rp(totalIuran);
       document.getElementById("kpiJimpitan").textContent = rp(totalJimpitan);
       document.getElementById("kpiKebersihan").textContent = rp(totalKebersihan);
       document.getElementById("kpiLunas").textContent = `${lunas} / ${state.warga.length}`;
       document.getElementById("kpiKepatuhan").textContent = `Kepatuhan ${((lunas / (state.warga.length || 1)) * 100).toFixed(1)}%`;
-      document.getElementById("kpiKas").textContent = rp(totalKas);
       document.getElementById("kpiBelum").textContent = belum;
+
+      // Rincian masing-masing kas di Ringkasan
+      document.getElementById("kpiKasRinci").innerHTML = state.kas
+        .map(k => `<div class="flex justify-between gap-2"><span class="truncate text-slate-600">${k.pos}</span><span class="font-semibold text-slate-800 whitespace-nowrap">${rp(k.akhir)}</span></div>`)
+        .join("");
 
       // Tabel Warga
       const q = document.getElementById("searchWarga").value.toLowerCase();
@@ -434,7 +536,7 @@
 
       document.getElementById("listWarga").innerHTML = state.warga.map(w => `<option value="${w.nama}">`).join("");
 
-      // Tabel Kas (masing-masing bagian saja)
+      // Tabel Kas (masing-masing bagian bersih)
       const tbodyK = document.getElementById("tbodyKas");
       tbodyK.innerHTML = "";
       state.kas.forEach(k => {
