@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard Panitia Pembangunan Dukuh Tegalmulyo</title>
-  <!-- Font Inter & Playfair Display untuk kesan resmi & modern -->
+  <title>Dashboard Terpadu RW 05 &amp; Panitia Pembangunan Dukuh Tegalmulyo</title>
+  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js untuk grafik donat interaktif -->
+  <!-- Chart.js via CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script>
     tailwind.config = {
@@ -18,18 +18,14 @@
         extend: {
           fontFamily: {
             sans: ['Inter', 'system-ui', 'sans-serif'],
-            serif: ['Playfair Display', 'Georgia', 'serif'],
           },
           colors: {
-            emerald: {
-              850: '#064e3b',
-              925: '#022c22',
-            },
-            cream: {
-              50: '#fdfcf7',
-              100: '#faf6e9',
-              200: '#f2ead2',
-            }
+            emeraldDeep: '#064e3b',
+            emeraldMid: '#065f46',
+            emeraldBright: '#10b981',
+            amberAccent: '#d97706',
+            amberSoft: '#fef3c7',
+            surfaceBg: '#f8fafc',
           }
         }
       }
@@ -37,55 +33,70 @@
   </script>
   <style>
     body {
-      background-color: #f6f8f6;
-      color: #1f2937;
+      background-color: #f8fafc;
+      color: #1e293b;
+      font-family: 'Inter', system-ui, sans-serif;
     }
-    .tab-active {
-      background-color: #065f46;
+    .tab-btn-active {
+      background-color: #064e3b;
       color: #ffffff;
-      box-shadow: 0 2px 6px rgba(6, 95, 70, 0.25);
+      box-shadow: 0 4px 10px -2px rgba(6, 78, 59, 0.3);
+      border-color: #064e3b;
     }
-    .tab-inactive {
+    .tab-btn-inactive {
       background-color: #ffffff;
-      color: #374151;
-      border: 1px solid #e5e7eb;
+      color: #334155;
+      border-color: #e2e8f0;
     }
-    .tab-inactive:hover {
+    .tab-btn-inactive:hover {
       background-color: #ecfdf5;
+      color: #064e3b;
       border-color: #a7f3d0;
-      color: #065f46;
     }
-    /* Smooth transition untuk toggle tab */
     .tab-panel {
-      animation: fadeIn 0.22s ease-out;
+      animation: fadeSlide 0.2s ease-out;
     }
-    @keyframes fadeIn {
+    @keyframes fadeSlide {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    /* Toast notification */
-    #toast {
-      transition: all 0.25s ease;
+    /* Custom scrollbar halus */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
     }
-    /* Pengaturan Cetak / Print yang rapi */
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Mode Cetak / Print Rapi */
     @media print {
       body {
         background: #ffffff !important;
         color: #000000 !important;
-        font-size: 11pt;
+        font-size: 10.5pt;
       }
       .no-print {
         display: none !important;
       }
-      .print-shadow-none {
+      .print-card {
         box-shadow: none !important;
-        border: 1px solid #d1d5db !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
       }
       .tab-panel {
+        display: none !important;
+      }
+      .tab-panel.print-active {
         display: block !important;
         opacity: 1 !important;
         transform: none !important;
-        margin-bottom: 1.5rem;
       }
       header {
         background: #ffffff !important;
@@ -96,65 +107,63 @@
       header * {
         color: #064e3b !important;
       }
-      .page-break {
-        page-break-before: always;
+      table {
+        font-size: 9.5pt !important;
+      }
+      th, td {
+        padding: 6px 8px !important;
       }
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased">
 
-  <!-- Toast Notification (pengganti alert()) -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden no-print">
-    <div id="toast-inner" class="flex items-center gap-2.5 bg-emerald-900 text-cream-50 px-4 py-3 rounded-xl shadow-lg border border-emerald-700 text-sm font-medium">
-      <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+  <!-- Toast Notifikasi (Tanpa alert/confirm) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden no-print max-w-sm">
+    <div class="flex items-center gap-2.5 bg-[#064e3b] text-white px-4 py-3 rounded-xl shadow-xl border border-[#10b981]/40 text-sm font-medium">
+      <svg class="w-4 h-4 text-[#fbbf24] shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
       </svg>
-      <span id="toast-msg">Aksi berhasil dilakukan.</span>
+      <span id="toast-msg">Berhasil disimpan.</span>
     </div>
   </div>
 
-  <!-- Header Resmi -->
-  <header class="bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 text-white shadow-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <!-- Identitas Organisasi -->
-        <div class="flex items-start sm:items-center gap-4">
-          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center shrink-0">
-            <!-- Ikon SVG Bangunan / Dukuh -->
-            <svg class="w-7 h-7 sm:w-8 sm:h-8 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+  <!-- Header Utama -->
+  <header class="bg-gradient-to-r from-[#064e3b] via-[#065f46] to-[#047857] text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#fef3c7]/15 border border-[#fbbf24]/40 flex items-center justify-center shrink-0">
+            <svg class="w-7 h-7 sm:w-8 sm:h-8 text-[#fde68a]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M4 18h16M5 18V9l7-5 7 5v9M9 21v-5a2 2 0 012-2h2a2 2 0 012 2v5"/>
             </svg>
           </div>
           <div>
             <div class="flex flex-wrap items-center gap-2 mb-1">
-              <span class="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
-                Terverifikasi Resmi
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#fef3c7] text-[#92400e]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#d97706]"></span>
+                Dashboard Terpadu Resmi
               </span>
-              <span class="text-xs text-emerald-200/90 font-medium">No. 12 / XI / PP / 2026</span>
+              <span class="text-xs text-emerald-100/90 font-medium">No. Agenda: 12 / XI / PP / 2026</span>
             </div>
-            <h1 class="text-lg sm:text-2xl font-serif font-bold tracking-tight text-cream-50">
-              Panitia Pembangunan Dukuh Tegalmulyo
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white">
+              RW 05 &amp; Panitia Pembangunan Dukuh Tegalmulyo
             </h1>
-            <p class="text-xs sm:text-sm text-emerald-100/90 mt-0.5">
-              Desa Polan, Kec. Polanharjo, Kab. Klaten 57474 &bull; Pertemuan Rutin Malem Seloso Kliwon
+            <p class="text-xs sm:text-sm text-emerald-100/90">
+              Desa Polan, Kec. Polanharjo, Kab. Klaten &bull; Rekap Undangan, Absensi, Notulen, Iuran &amp; Kas RW 05
             </p>
           </div>
         </div>
 
-        <!-- Info Tanggal & Tombol Cetak -->
-        <div class="flex flex-wrap items-center gap-3 md:justify-end">
-          <div class="bg-emerald-950/50 border border-emerald-700/60 rounded-xl px-3.5 py-2 text-xs">
-            <div class="text-emerald-300 font-medium">Pelaksanaan Acara</div>
-            <div class="text-cream-50 font-semibold mt-0.5">Senin, 28 Desember 2026 &bull; 19.30 WIB</div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="bg-[#022c22]/45 border border-white/15 rounded-xl px-3.5 py-2 text-xs">
+            <div class="text-emerald-200 font-medium">Selapan Aktif Iuran</div>
+            <div class="font-bold text-white mt-0.5">24 Nov – 28 Des 2026</div>
           </div>
-          <button onclick="window.print()" class="no-print inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-emerald-950 font-semibold text-sm px-4 py-2.5 rounded-xl shadow transition active:scale-95 cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/>
-            </svg>
-            Cetak / Print
-          </button>
+          <div class="bg-[#022c22]/45 border border-white/15 rounded-xl px-3.5 py-2 text-xs">
+            <div class="text-emerald-200 font-medium">Rapat Terdekat</div>
+            <div class="font-bold text-[#fde68a] mt-0.5">Senin, 28 Des 2026 &bull; 19.30 WIB</div>
+          </div>
         </div>
       </div>
     </div>
@@ -163,532 +172,652 @@
   <!-- Konten Utama -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
-    <!-- Navigasi Tab -->
-    <nav class="no-print flex flex-wrap gap-2 mb-6" role="tablist" aria-label="Navigasi Dashboard">
-      <button onclick="switchTab('ringkasan')" id="btn-ringkasan" role="tab" class="tab-active inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
+    <!-- Navigasi 5 Tab -->
+    <nav class="no-print flex flex-wrap gap-2 mb-6" role="tablist" aria-label="Menu Utama Dashboard">
+      <button onclick="switchTab('overview')" id="tab-btn-overview" class="tab-btn-active inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition cursor-pointer">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/>
-          <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
         </svg>
-        Ringkasan &amp; Grafik
+        Ringkasan Terpadu
       </button>
-      <button onclick="switchTab('kehadiran')" id="btn-kehadiran" role="tab" class="tab-inactive inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
+      <button onclick="switchTab('panitia')" id="tab-btn-panitia" class="tab-btn-inactive inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition cursor-pointer">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
         </svg>
-        Daftar Hadir
+        Undangan &amp; Daftar Hadir
       </button>
-      <button onclick="switchTab('undangan')" id="btn-undangan" role="tab" class="tab-inactive inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-        </svg>
-        Info Undangan
-      </button>
-      <button onclick="switchTab('notulen')" id="btn-notulen" role="tab" class="tab-inactive inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
+      <button onclick="switchTab('notulen')" id="tab-btn-notulen" class="tab-btn-inactive inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition cursor-pointer">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
         </svg>
         Notulen Rapat
       </button>
+      <button onclick="switchTab('iuran')" id="tab-btn-iuran" class="tab-btn-inactive inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        Iuran Warga (90)
+      </button>
+      <button onclick="switchTab('kas')" id="tab-btn-kas" class="tab-btn-inactive inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+        </svg>
+        Saldo Kas &amp; Publikasi WA
+      </button>
     </nav>
 
-    <!-- =========================================================
-         TAB 1: RINGKASAN & GRAFIK
-    ========================================================== -->
-    <section id="tab-ringkasan" class="tab-panel space-y-6">
-      <!-- 4 Kartu KPI Dinamis -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- Total Terdaftar -->
-        <div class="bg-white rounded-2xl p-5 border border-gray-200/80 shadow-sm print-shadow-none flex items-center justify-between">
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">Total Terdaftar</p>
-            <p id="kpi-total" class="text-3xl font-bold text-gray-900 mt-1">34</p>
-            <p class="text-xs text-gray-500 mt-1">Undangan &amp; perwakilan</p>
+    <!-- =================================================================
+         TAB 1: RINGKASAN TERPADU (OVERVIEW)
+    ================================================================== -->
+    <section id="panel-overview" class="tab-panel print-active space-y-6">
+      <!-- 4 Kartu KPI Gabungan -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <!-- KPI 1: Kehadiran Rapat Panitia -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm print-card flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Kehadiran Rapat Panitia</p>
+              <p class="text-2xl sm:text-3xl font-extrabold text-[#064e3b] mt-1.5">
+                <span id="ov-hadir">15</span> <span class="text-base font-semibold text-slate-400">/ 34</span>
+              </p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-[#065f46] flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
           </div>
-          <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-            </svg>
-          </div>
-        </div>
-
-        <!-- Hadir / Tanda Tangan -->
-        <div class="bg-white rounded-2xl p-5 border border-emerald-200 shadow-sm print-shadow-none flex items-center justify-between">
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Hadir / Tanda Tangan</p>
-            <p id="kpi-hadir" class="text-3xl font-bold text-emerald-700 mt-1">15</p>
-            <p class="text-xs text-emerald-600/80 mt-1">Sudah menandatangani</p>
-          </div>
-          <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
+          <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+            <span class="text-slate-500">Persentase Hadir</span>
+            <span id="ov-hadir-pct" class="font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-[#064e3b]">44%</span>
           </div>
         </div>
 
-        <!-- Belum Tanda Tangan -->
-        <div class="bg-white rounded-2xl p-5 border border-amber-200 shadow-sm print-shadow-none flex items-center justify-between">
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-amber-700">Belum Tanda Tangan</p>
-            <p id="kpi-belum" class="text-3xl font-bold text-amber-600 mt-1">19</p>
-            <p class="text-xs text-amber-700/80 mt-1">Menunggu konfirmasi</p>
+        <!-- KPI 2: Iuran Warga Selapan Aktif -->
+        <div class="bg-white rounded-2xl p-5 border border-amber-200 shadow-sm print-card flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-[#92400e]">Iuran Warga (Selapan Aktif)</p>
+              <p class="text-2xl sm:text-3xl font-extrabold text-[#d97706] mt-1.5">
+                <span id="ov-lunas">5</span> <span class="text-base font-semibold text-slate-400">/ 90</span>
+              </p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-[#fef3c7] text-[#d97706] flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+              </svg>
+            </div>
           </div>
-          <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
+          <div class="mt-3 pt-3 border-t border-amber-100 flex items-center justify-between text-xs">
+            <span class="text-slate-500">Terkumpul (24 Nov–28 Des)</span>
+            <span id="ov-iuran-rupiah" class="font-bold text-[#92400e]">Rp 75.000</span>
           </div>
         </div>
 
-        <!-- Tingkat Kehadiran -->
-        <div class="bg-gradient-to-br from-emerald-900 to-emerald-800 text-white rounded-2xl p-5 shadow-sm print-shadow-none flex items-center justify-between">
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-200">Tingkat Kehadiran</p>
-            <p id="kpi-persen" class="text-3xl font-bold text-amber-300 mt-1">44%</p>
-            <p class="text-xs text-emerald-100/90 mt-1">Real-time dari presensi</p>
+        <!-- KPI 3: Total Saldo Akhir Kas RW 05 -->
+        <div class="bg-gradient-to-br from-[#064e3b] to-[#065f46] text-white rounded-2xl p-5 shadow-sm print-card flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-emerald-200">Total Saldo Kas RW 05</p>
+              <p class="text-2xl sm:text-2xl xl:text-3xl font-extrabold text-[#fef3c7] mt-1.5">Rp 21.128.700</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-white/10 text-[#fde68a] flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+              </svg>
+            </div>
           </div>
-          <div class="w-12 h-12 rounded-2xl bg-white/10 text-amber-300 flex items-center justify-center shrink-0">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
-            </svg>
+          <div class="mt-3 pt-3 border-t border-white/15 flex items-center justify-between text-xs">
+            <span class="text-emerald-100">Tersebar di</span>
+            <span class="font-bold text-[#fde68a]">5 Pos Kas Resmi</span>
+          </div>
+        </div>
+
+        <!-- KPI 4: Total Transaksi Historis -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm print-card flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Transaksi Historis</p>
+              <p class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1.5">87 <span class="text-base font-semibold text-slate-400">trx</span></p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+            <span class="text-slate-500">Arsip Pembukuan</span>
+            <span class="font-bold text-slate-700">Sheet LAPORAN</span>
           </div>
         </div>
       </div>
 
-      <!-- Baris Grafik & Ringkasan Acara -->
+      <!-- 2 Grafik Chart.js Berdampingan -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Grafik Donat Interaktif -->
-        <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-gray-200/80 shadow-sm print-shadow-none flex flex-col">
+        <!-- Doughnut Chart: Rasio Kehadiran -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm print-card flex flex-col">
           <div class="mb-4">
-            <h2 class="text-base font-bold text-gray-900">Proporsi Kehadiran Peserta</h2>
-            <p class="text-xs text-gray-500 mt-0.5">Perbandingan peserta Hadir vs Belum Tanda Tangan</p>
+            <h2 class="text-base font-bold text-slate-900">Rasio Kehadiran Rapat Panitia</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Otomatis berubah saat status di tab Daftar Hadir diubah</p>
           </div>
           <div class="relative flex-1 min-h-[240px] flex items-center justify-center">
-            <canvas id="attendanceChart"></canvas>
-            <!-- Label Persen Tengah -->
+            <canvas id="chartDoughnut"></canvas>
             <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span id="chart-center-pct" class="text-3xl font-bold text-emerald-900">44%</span>
-              <span class="text-xs font-medium text-gray-500">Hadir</span>
+              <span id="chart-doughnut-pct" class="text-3xl font-extrabold text-[#064e3b]">44%</span>
+              <span class="text-xs font-semibold text-slate-500">Hadir</span>
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-gray-100 text-xs">
-            <div class="flex items-center gap-2 bg-emerald-50 rounded-xl px-3 py-2">
-              <span class="w-3 h-3 rounded-full bg-emerald-600 shrink-0"></span>
+          <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-slate-100 text-xs">
+            <div class="flex items-center gap-2 bg-emerald-50 px-3 py-2 rounded-xl">
+              <span class="w-3 h-3 rounded-full bg-[#10b981] shrink-0"></span>
               <div>
-                <div class="text-gray-600">Hadir</div>
-                <div id="legend-hadir" class="font-bold text-emerald-900">15 Orang</div>
+                <div class="text-slate-600">Hadir (TTD)</div>
+                <div id="ov-legend-hadir" class="font-bold text-[#064e3b]">15 Orang</div>
               </div>
             </div>
-            <div class="flex items-center gap-2 bg-amber-50 rounded-xl px-3 py-2">
-              <span class="w-3 h-3 rounded-full bg-amber-400 shrink-0"></span>
+            <div class="flex items-center gap-2 bg-[#fef3c7]/60 px-3 py-2 rounded-xl">
+              <span class="w-3 h-3 rounded-full bg-[#d97706] shrink-0"></span>
               <div>
-                <div class="text-gray-600">Belum TTD</div>
-                <div id="legend-belum" class="font-bold text-amber-800">19 Orang</div>
+                <div class="text-slate-600">Belum TTD</div>
+                <div id="ov-legend-belum" class="font-bold text-[#92400e]">19 Orang</div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Ringkasan Pelaksanaan Acara & Pengesahan -->
-        <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-gray-200/80 shadow-sm print-shadow-none flex flex-col justify-between gap-6">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <div>
-                <h2 class="text-base font-bold text-gray-900">Ringkasan Pelaksanaan Acara</h2>
-                <p class="text-xs text-gray-500 mt-0.5">Informasi resmi agenda dan tempat pertemuan</p>
-              </div>
-              <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                Agenda Resmi
-              </span>
+        <!-- Bar Chart: Pemasukan Bulanan Iuran Warga 2026 -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm print-card flex flex-col">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Rekap Pemasukan Bulanan Iuran Warga 2026</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Perbandingan Jimpitan &amp; Kebersihan (Okt – Des 2026)</p>
             </div>
+            <div class="flex items-center gap-3 text-xs font-semibold">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#065f46]"></span>Jimpitan</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#d97706]"></span>Kebersihan</span>
+            </div>
+          </div>
+          <div class="relative flex-1 min-h-[260px]">
+            <canvas id="chartBar"></canvas>
+          </div>
+        </div>
+      </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="p-4 rounded-xl bg-cream-50 border border-cream-200">
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-800">Acara / Agenda</div>
-                <div class="text-sm font-bold text-gray-900 mt-1">Pertemuan Rutin Malem Seloso Kliwon</div>
+      <!-- Info Agenda Terdekat + Ringkasan 5 Pos Kas -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Agenda Terdekat -->
+        <div class="lg:col-span-6 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm print-card">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <h2 class="text-base font-bold text-slate-900">Info Agenda Terdekat</h2>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#fef3c7] text-[#92400e]">
+              No. 12 / XI / PP / 2026
+            </span>
+          </div>
+          <div class="space-y-3 text-sm">
+            <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+              <div class="text-xs font-semibold text-[#065f46] uppercase tracking-wider">Acara</div>
+              <div class="font-bold text-slate-900 mt-0.5">Pertemuan Rutin Malem Seloso Kliwon</div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                <div class="text-xs font-semibold text-slate-500">Hari &amp; Tanggal</div>
+                <div class="font-bold text-slate-900 mt-0.5">Senin, 28 Desember 2026</div>
               </div>
-              <div class="p-4 rounded-xl bg-cream-50 border border-cream-200">
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-800">Hari, Tanggal</div>
-                <div class="text-sm font-bold text-gray-900 mt-1">Senin, 28 Desember 2026</div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                <div class="text-xs font-semibold text-slate-500">Waktu</div>
+                <div class="font-bold text-slate-900 mt-0.5">19.30 WIB s.d. Selesai</div>
               </div>
-              <div class="p-4 rounded-xl bg-cream-50 border border-cream-200">
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-800">Waktu</div>
-                <div class="text-sm font-bold text-gray-900 mt-1">19.30 WIB s.d. Selesai</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <div class="text-xs font-semibold text-slate-500">Tempat / Lokasi</div>
+              <div class="font-bold text-slate-900 mt-0.5">Di Rumah Bapak Seno Hariwibowo</div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-2 text-xs">
+              <div class="text-center p-2 rounded-lg bg-slate-50 border border-slate-200/60">
+                <div class="text-slate-500">Ketua RW</div>
+                <div class="font-bold text-slate-800 mt-0.5">Suyanto</div>
               </div>
-              <div class="p-4 rounded-xl bg-cream-50 border border-cream-200">
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-800">Tempat / Lokasi</div>
-                <div class="text-sm font-bold text-gray-900 mt-1">Di Rumah Bapak Seno Hariwibowo</div>
+              <div class="text-center p-2 rounded-lg bg-slate-50 border border-slate-200/60">
+                <div class="text-slate-500">Sekretaris II</div>
+                <div class="font-bold text-slate-800 mt-0.5">Muh. Zainudin</div>
+              </div>
+              <div class="text-center p-2 rounded-lg bg-slate-50 border border-slate-200/60">
+                <div class="text-slate-500">Pimpinan Rapat</div>
+                <div class="font-bold text-slate-800 mt-0.5">H. Zainal Abidin</div>
               </div>
             </div>
           </div>
+        </div>
 
-          <!-- Pengesahan Dokumen -->
-          <div class="pt-4 border-t border-gray-100">
-            <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-3">Pimpinan Rapat &amp; Pengesahan Dokumen</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-              <div class="rounded-xl border border-gray-200 p-3 bg-gray-50/70">
-                <div class="text-xs text-gray-500">Pimpinan Rapat</div>
-                <div class="font-bold text-gray-900 mt-0.5">Bapak H. Zainal Abidin</div>
-                <div class="text-[11px] text-emerald-700 font-medium">Ketua Panitia</div>
-              </div>
-              <div class="rounded-xl border border-gray-200 p-3 bg-gray-50/70">
-                <div class="text-xs text-gray-500">Mengetahui</div>
-                <div class="font-bold text-gray-900 mt-0.5">Suyanto</div>
-                <div class="text-[11px] text-emerald-700 font-medium">Ketua RW</div>
-              </div>
-              <div class="rounded-xl border border-gray-200 p-3 bg-gray-50/70">
-                <div class="text-xs text-gray-500">Notulis / Pengesahan</div>
-                <div class="font-bold text-gray-900 mt-0.5">Muh. Zainudin</div>
-                <div class="text-[11px] text-emerald-700 font-medium">Sekretaris II / Notulis</div>
-              </div>
+        <!-- Ringkasan 5 Pos Kas RW 05 -->
+        <div class="lg:col-span-6 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm print-card">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <h2 class="text-base font-bold text-slate-900">Ringkasan 5 Pos Kas RW 05</h2>
+            <button onclick="switchTab('kas')" class="no-print text-xs font-semibold text-[#065f46] hover:text-[#064e3b] underline underline-offset-2 cursor-pointer">
+              Lihat Detail &amp; WA &rarr;
+            </button>
+          </div>
+          <div class="space-y-2.5 text-sm">
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="font-semibold text-slate-700">1. Kas Dukuh Tegalmulyo</span>
+              <span class="font-bold text-[#064e3b]">Rp 8.274.700</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="font-semibold text-slate-700">2. Kas Fakir Miskin</span>
+              <span class="font-bold text-[#064e3b]">Rp 6.439.000</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="font-semibold text-slate-700">3. Kas Kebersihan</span>
+              <span class="font-bold text-[#064e3b]">Rp 2.830.000</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="font-semibold text-slate-700">4. Kas Kesehatan</span>
+              <span class="font-bold text-[#064e3b]">Rp 3.000.000</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="font-semibold text-slate-700">5. Kas Inventaris</span>
+              <span class="font-bold text-[#064e3b]">Rp 585.000</span>
+            </div>
+            <div class="flex items-center justify-between p-3.5 rounded-xl bg-[#064e3b] text-white mt-2">
+              <span class="font-bold uppercase tracking-wide text-xs">Total Saldo Akhir</span>
+              <span class="font-extrabold text-[#fef3c7] text-base">Rp 21.128.700</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- =========================================================
-         TAB 2: DAFTAR HADIR
-    ========================================================== -->
-    <section id="tab-kehadiran" class="tab-panel hidden space-y-5">
-      <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm print-shadow-none overflow-hidden">
-        <!-- Toolbar Pencarian, Filter, Reset & Export -->
-        <div class="p-5 border-b border-gray-100 bg-gray-50/50 space-y-4">
-          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <div>
-              <h2 class="text-lg font-bold text-gray-900">Rekap Daftar Hadir Peserta</h2>
-              <p class="text-xs text-gray-500 mt-0.5">Klik badge status pada setiap baris untuk mengubah status kehadiran (otomatis tersimpan di perangkat ini).</p>
+    <!-- =================================================================
+         TAB 2: UNDANGAN & DAFTAR HADIR PANITIA
+    ================================================================== -->
+    <section id="panel-panitia" class="tab-panel hidden space-y-6">
+      <!-- Detail Surat Undangan -->
+      <div class="bg-[#fef3c7]/35 rounded-2xl border border-[#d97706]/30 p-5 sm:p-6 print-card">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#fef3c7] text-[#92400e] mb-2">
+              Surat Undangan Resmi
             </div>
-            <div class="no-print flex flex-wrap items-center gap-2">
-              <button onclick="resetToExcel()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 transition cursor-pointer">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                </svg>
-                Reset ke Data Excel
+            <h2 class="text-lg font-extrabold text-[#064e3b]">Pertemuan Rutin Malem Seloso Kliwon</h2>
+            <p class="text-sm text-slate-700 mt-1">
+              Nomor: <strong class="text-slate-900">12 / XI / PP / 2026</strong> &bull;
+              Tanggal Surat: <strong class="text-slate-900">25 Desember 2026</strong> &bull;
+              Tempat: <strong class="text-slate-900">Di Rumah Bapak Seno Hariwibowo</strong>
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-3 text-xs bg-white rounded-xl p-3 border border-amber-200 shrink-0">
+            <div><span class="text-slate-500 block">Ketua RW</span><strong class="text-slate-900">Suyanto</strong></div>
+            <div class="border-l border-slate-200 pl-3"><span class="text-slate-500 block">Sekretaris II</span><strong class="text-slate-900">Muh. Zainudin</strong></div>
+            <div class="border-l border-slate-200 pl-3"><span class="text-slate-500 block">Pimpinan Rapat</span><strong class="text-slate-900">Bapak H. Zainal Abidin</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Daftar Hadir 34 Peserta -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print-card overflow-hidden">
+        <div class="p-5 border-b border-slate-100 bg-slate-50/70 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Daftar Hadir Panitia (34 Peserta)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Klik tombol status untuk mengubah Hadir / Belum Tanda Tangan (tersimpan otomatis di localStorage).</p>
+            </div>
+            <div class="no-print flex flex-wrap gap-2">
+              <button onclick="resetPanitia()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                Reset Excel
               </button>
-              <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm transition cursor-pointer">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                </svg>
-                Export CSV
+              <button onclick="exportPanitiaCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#065f46] text-white hover:bg-[#064e3b] transition cursor-pointer">
+                Ekspor CSV
+              </button>
+              <button onclick="printActiveTab('panitia')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#d97706] text-white hover:bg-[#b45309] transition cursor-pointer">
+                Cetak Absensi
               </button>
             </div>
           </div>
 
           <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <!-- Pencarian -->
             <div class="relative w-full sm:max-w-xs">
-              <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
               </svg>
-              <input id="search-input" type="text" oninput="renderTable()" placeholder="Cari nama peserta..." class="w-full pl-9 pr-4 py-2 text-sm bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600">
+              <input id="search-panitia" type="text" oninput="renderPanitiaTable()" placeholder="Cari nama peserta..." class="w-full pl-9 pr-4 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#10b981]">
             </div>
-
-            <!-- Filter Buttons -->
-            <div class="flex flex-wrap items-center gap-2">
-              <button onclick="setFilter('semua')" id="filter-semua" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-700 text-white shadow-sm cursor-pointer">
-                Semua (34)
-              </button>
-              <button onclick="setFilter('hadir')" id="filter-hadir" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-gray-300 text-gray-700 hover:bg-emerald-50 cursor-pointer">
-                Hadir (15)
-              </button>
-              <button onclick="setFilter('belum')" id="filter-belum" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-gray-300 text-gray-700 hover:bg-amber-50 cursor-pointer">
-                Belum (19)
-              </button>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setFilterPanitia('semua')" id="fp-semua" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#064e3b] text-white cursor-pointer">Semua (34)</button>
+              <button onclick="setFilterPanitia('hadir')" id="fp-hadir" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-emerald-50 cursor-pointer">Hadir (15)</button>
+              <button onclick="setFilterPanitia('belum')" id="fp-belum" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-amber-50 cursor-pointer">Belum (19)</button>
             </div>
           </div>
         </div>
 
-        <!-- Tabel Daftar Hadir -->
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="bg-emerald-900/5 border-b border-gray-200 text-xs font-semibold uppercase tracking-wider text-emerald-950">
-                <th class="py-3.5 px-4 w-14 text-center">No</th>
-                <th class="py-3.5 px-4">Nama Peserta / Undangan</th>
-                <th class="py-3.5 px-4 text-center w-52">Status Kehadiran</th>
-                <th class="py-3.5 px-4 text-right w-40 no-print">Aksi Cepat</th>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-600">
+                <th class="py-3 px-4 w-14 text-center">No</th>
+                <th class="py-3 px-4">Nama Peserta / Undangan</th>
+                <th class="py-3 px-4 text-center w-56">Status Kehadiran</th>
+                <th class="py-3 px-4 text-right w-40 no-print">Tindakan</th>
               </tr>
             </thead>
-            <tbody id="attendance-tbody" class="divide-y divide-gray-100 text-sm">
-              <!-- Baris diisi via JavaScript -->
-            </tbody>
+            <tbody id="tbody-panitia" class="divide-y divide-slate-100 text-sm"></tbody>
           </table>
         </div>
-        <div id="empty-state" class="hidden py-10 text-center text-gray-500 text-sm">
-          Tidak ada peserta yang sesuai dengan pencarian Anda.
+        <div id="empty-panitia" class="hidden py-10 text-center text-sm text-slate-500">
+          Tidak ada peserta yang cocok dengan pencarian Anda.
         </div>
       </div>
     </section>
 
-    <!-- =========================================================
-         TAB 3: INFO UNDANGAN
-    ========================================================== -->
-    <section id="tab-undangan" class="tab-panel hidden page-break">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Pratinjau Surat Undangan Resmi -->
-        <div class="lg:col-span-8 bg-cream-50 rounded-2xl border-2 border-emerald-900/20 shadow-sm print-shadow-none p-6 sm:p-10">
-          <!-- Kop Surat -->
-          <div class="text-center border-b-2 border-emerald-900 pb-4 mb-6">
-            <h2 class="font-serif text-xl sm:text-2xl font-bold text-emerald-950 uppercase tracking-wide">
-              Panitia Pembangunan Dukuh Tegalmulyo
-            </h2>
-            <p class="text-xs sm:text-sm text-gray-700 mt-1">
-              Dukuh Tegalmulyo, Desa Polan, Kec. Polanharjo, Kab. Klaten 57474
-            </p>
-          </div>
-
-          <!-- Header Meta Surat -->
-          <div class="flex flex-col sm:flex-row sm:justify-between gap-2 text-sm mb-6">
-            <table class="text-sm">
-              <tr>
-                <td class="pr-3 font-medium text-gray-600">Nomor</td>
-                <td class="pr-2">:</td>
-                <td class="font-semibold text-gray-900">12 / XI / PP / 2026</td>
-              </tr>
-              <tr>
-                <td class="pr-3 font-medium text-gray-600">Perihal</td>
-                <td class="pr-2">:</td>
-                <td class="font-semibold text-gray-900">Undangan</td>
-              </tr>
-            </table>
-            <div class="text-gray-800 font-medium sm:text-right">
-              Tegalmulyo, 25 Desember 2026
-            </div>
-          </div>
-
-          <!-- Penerima -->
-          <div class="text-sm text-gray-800 mb-6">
-            <p>Kepada Yth.</p>
-            <p class="font-bold text-gray-900 mt-0.5">Bapak Sri Purmarwanto &amp; Bapak Muhammad Zainudin</p>
-            <p>Di Tempat</p>
-          </div>
-
-          <!-- Isi Surat -->
-          <div class="text-sm text-gray-800 leading-relaxed space-y-4">
-            <p class="italic font-semibold text-emerald-950">Assalamu'alaikum Warahmatullahi Wabarakatuh</p>
-            <p>
-              Dengan memohon rahmat dan ridho Allah SWT, kami mengharap kehadiran Bapak/Saudara pada acara
-              <strong>Pertemuan Rutin Malem Seloso Kliwon</strong> Panitia Pembangunan Dukuh Tegalmulyo yang insya Allah akan dilaksanakan pada:
-            </p>
-
-            <div class="bg-white rounded-xl border border-amber-200 p-4 sm:p-5 my-4">
-              <table class="w-full text-sm">
-                <tr>
-                  <td class="py-1.5 pr-4 font-semibold text-gray-600 w-36">Hari, Tanggal</td>
-                  <td class="py-1.5 pr-2">:</td>
-                  <td class="py-1.5 font-bold text-gray-900">Senin, 28 Desember 2026</td>
-                </tr>
-                <tr>
-                  <td class="py-1.5 pr-4 font-semibold text-gray-600">Waktu</td>
-                  <td class="py-1.5 pr-2">:</td>
-                  <td class="py-1.5 font-bold text-gray-900">19.30 WIB s.d. Selesai</td>
-                </tr>
-                <tr>
-                  <td class="py-1.5 pr-4 font-semibold text-gray-600">Tempat</td>
-                  <td class="py-1.5 pr-2">:</td>
-                  <td class="py-1.5 font-bold text-gray-900">Di Rumah Bapak Seno Hariwibowo</td>
-                </tr>
-                <tr>
-                  <td class="py-1.5 pr-4 font-semibold text-gray-600">Agenda</td>
-                  <td class="py-1.5 pr-2">:</td>
-                  <td class="py-1.5 font-bold text-gray-900">Pertemuan Rutin Malem Seloso Kliwon</td>
-                </tr>
-              </table>
-            </div>
-
-            <p>
-              Demikian undangan ini kami sampaikan. Atas perhatian dan kehadiran Bapak/Saudara tepat pada waktunya, kami mengucapkan terima kasih.
-            </p>
-            <p class="italic font-semibold text-emerald-950">Wassalamu'alaikum Warahmatullahi Wabarakatuh</p>
-          </div>
-
-          <!-- Tanda Tangan Surat -->
-          <div class="grid grid-cols-2 gap-6 mt-10 pt-6 text-center text-sm">
-            <div>
-              <p class="text-gray-600">Mengetahui,</p>
-              <p class="font-semibold text-gray-900">Ketua RW</p>
-              <div class="h-16"></div>
-              <p class="font-bold text-gray-900 underline underline-offset-4">Suyanto</p>
-            </div>
-            <div>
-              <p class="text-gray-600">Hormat kami,</p>
-              <p class="font-semibold text-gray-900">Sekretaris II / Notulis</p>
-              <div class="h-16"></div>
-              <p class="font-bold text-gray-900 underline underline-offset-4">Muh. Zainudin</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Sidebar Metadata Surat -->
-        <div class="lg:col-span-4 space-y-4">
-          <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm print-shadow-none p-5">
-            <h3 class="text-sm font-bold text-gray-900 mb-3 flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-              Metadata Dokumen
-            </h3>
-            <dl class="space-y-3 text-sm">
-              <div class="flex justify-between gap-2 pb-2 border-b border-gray-100">
-                <dt class="text-gray-500">Status Validasi</dt>
-                <dd class="font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg text-xs">Terverifikasi Resmi</dd>
-              </div>
-              <div class="flex justify-between gap-2 pb-2 border-b border-gray-100">
-                <dt class="text-gray-500">Nomor Surat</dt>
-                <dd class="font-semibold text-gray-900">12 / XI / PP / 2026</dd>
-              </div>
-              <div class="flex justify-between gap-2 pb-2 border-b border-gray-100">
-                <dt class="text-gray-500">Tanggal Surat</dt>
-                <dd class="font-semibold text-gray-900">25 Desember 2026</dd>
-              </div>
-              <div class="flex justify-between gap-2 pb-2 border-b border-gray-100">
-                <dt class="text-gray-500">Pimpinan Rapat</dt>
-                <dd class="font-semibold text-gray-900 text-right">Bapak H. Zainal Abidin</dd>
-              </div>
-              <div class="flex justify-between gap-2">
-                <dt class="text-gray-500">Sumber Data</dt>
-                <dd class="font-semibold text-gray-700 text-right text-xs">Excel Rekap Panitia</dd>
-              </div>
-            </dl>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         TAB 4: NOTULEN RAPAT
-    ========================================================== -->
-    <section id="tab-notulen" class="tab-panel hidden page-break space-y-6">
-      <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm print-shadow-none overflow-hidden">
-        <div class="p-5 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+    <!-- =================================================================
+         TAB 3: NOTULEN RAPAT
+    ================================================================== -->
+    <section id="panel-notulen" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print-card overflow-hidden">
+        <div class="p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-gradient-to-r from-[#064e3b]/5 to-transparent">
           <div>
-            <h2 class="text-lg font-bold text-gray-900">Notulen Rapat Pertemuan Rutin</h2>
-            <p class="text-xs text-gray-500 mt-0.5">Malem Seloso Kliwon &bull; Senin, 28 Desember 2026 &bull; Rumah Bapak Seno Hariwibowo</p>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#065f46] bg-emerald-100 px-2.5 py-0.5 rounded-full">
+              No. Agenda: 12 / XI / PP / 2026
+            </span>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-2">Notulen Pertemuan Rutin Malem Seloso Kliwon</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              Senin, 28 Desember 2026 &bull; 19.30 WIB s.d. Selesai &bull; Di Rumah Bapak Seno Hariwibowo
+            </p>
           </div>
-          <span class="text-xs font-semibold px-3 py-1 rounded-full bg-cream-100 text-amber-900 border border-cream-200 w-fit">
-            5 Agenda Pembahasan
-          </span>
+          <button onclick="printActiveTab('notulen')" class="no-print inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#064e3b] text-white hover:bg-[#065f46] shadow-sm transition cursor-pointer shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/>
+            </svg>
+            Cetak Notulen
+          </button>
         </div>
 
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="bg-emerald-900 text-cream-50 text-xs uppercase tracking-wider">
+              <tr class="bg-[#064e3b] text-white text-xs uppercase tracking-wider">
                 <th class="py-3.5 px-4 w-12 text-center">No</th>
-                <th class="py-3.5 px-4 w-48">Agenda</th>
+                <th class="py-3.5 px-4 w-52">Susunan Acara</th>
                 <th class="py-3.5 px-4 w-36">Waktu</th>
-                <th class="py-3.5 px-4 w-44">Penanggung Jawab</th>
                 <th class="py-3.5 px-4">Uraian Pembahasan</th>
-                <th class="py-3.5 px-4 w-56">Keputusan Rapat</th>
+                <th class="py-3.5 px-4 w-60">Keputusan Rapat</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-gray-200 text-sm align-top">
-              <tr class="hover:bg-emerald-50/30">
-                <td class="py-4 px-4 text-center font-bold text-emerald-900">1</td>
-                <td class="py-4 px-4 font-bold text-gray-900">Pembukaan</td>
-                <td class="py-4 px-4 text-gray-700 whitespace-nowrap">19.30 – 19.45 WIB</td>
-                <td class="py-4 px-4 text-gray-700">Ketua Panitia / Protokol</td>
-                <td class="py-4 px-4 text-gray-700 leading-relaxed">Pertemuan dibuka oleh Ketua Panitia dengan doa bersama serta pengantar agenda musyawarah rutin.</td>
-                <td class="py-4 px-4 text-emerald-900 font-medium bg-emerald-50/40">Rapat dinyatakan sah dan dapat dilanjutkan sesuai agenda.</td>
+            <tbody class="divide-y divide-slate-200 text-sm align-top">
+              <tr class="hover:bg-slate-50">
+                <td class="py-4 px-4 text-center font-bold text-[#064e3b]">1</td>
+                <td class="py-4 px-4 font-bold text-slate-900">Pembukaan</td>
+                <td class="py-4 px-4 text-slate-600 whitespace-nowrap">19.30 – 19.45</td>
+                <td class="py-4 px-4 text-slate-700 leading-relaxed">Pertemuan dibuka oleh Ketua Panitia dengan doa bersama serta pengantar agenda musyawarah rutin.</td>
+                <td class="py-4 px-4 font-medium text-[#064e3b] bg-emerald-50/40">Rapat dinyatakan sah dan dilanjutkan sesuai agenda.</td>
               </tr>
-              <tr class="hover:bg-emerald-50/30">
-                <td class="py-4 px-4 text-center font-bold text-emerald-900">2</td>
-                <td class="py-4 px-4 font-bold text-gray-900">Laporan Kas &amp; Keuangan Pembangunan</td>
-                <td class="py-4 px-4 text-gray-700 whitespace-nowrap">19.45 – 20.15 WIB</td>
-                <td class="py-4 px-4 text-gray-700">Bendahara Pembangunan</td>
-                <td class="py-4 px-4 text-gray-700 leading-relaxed">Bendahara Pembangunan menyampaikan rincian saldo kas masuk, pengeluaran belanja material, dan sisa anggaran kas pembangunan secara transparan.</td>
-                <td class="py-4 px-4 text-emerald-900 font-medium bg-emerald-50/40">Laporan keuangan diterima oleh seluruh peserta rapat.</td>
+              <tr class="hover:bg-slate-50">
+                <td class="py-4 px-4 text-center font-bold text-[#064e3b]">2</td>
+                <td class="py-4 px-4 font-bold text-slate-900">Laporan Kas &amp; Keuangan Pembangunan</td>
+                <td class="py-4 px-4 text-slate-600 whitespace-nowrap">19.45 – 20.15</td>
+                <td class="py-4 px-4 text-slate-700 leading-relaxed">Bendahara Pembangunan menyampaikan rincian saldo kas masuk, pengeluaran belanja material, dan sisa anggaran kas secara transparan.</td>
+                <td class="py-4 px-4 font-medium text-[#064e3b] bg-emerald-50/40">Laporan keuangan diterima oleh seluruh peserta rapat.</td>
               </tr>
-              <tr class="hover:bg-emerald-50/30">
-                <td class="py-4 px-4 text-center font-bold text-emerald-900">3</td>
-                <td class="py-4 px-4 font-bold text-gray-900">Pembahasan Teknis Pembangunan</td>
-                <td class="py-4 px-4 text-gray-700 whitespace-nowrap">20.15 – 21.00 WIB</td>
-                <td class="py-4 px-4 text-gray-700">Seksi Pembangunan / Teknis</td>
-                <td class="py-4 px-4 text-gray-700 leading-relaxed">Seksi Pembangunan mengevaluasi kemajuan fisik pekerjaan, stok material di lokasi, serta pengaturan jadwal gotong royong warga.</td>
-                <td class="py-4 px-4 text-emerald-900 font-medium bg-emerald-50/40">Pengadaan material dan jadwal kerja bakti disepakati sesuai rencana teknis.</td>
+              <tr class="hover:bg-slate-50">
+                <td class="py-4 px-4 text-center font-bold text-[#064e3b]">3</td>
+                <td class="py-4 px-4 font-bold text-slate-900">Pembahasan Teknis Pembangunan</td>
+                <td class="py-4 px-4 text-slate-600 whitespace-nowrap">20.15 – 21.00</td>
+                <td class="py-4 px-4 text-slate-700 leading-relaxed">Evaluasi kemajuan fisik pekerjaan, ketersediaan stok material di lokasi, serta pengaturan jadwal gotong royong warga.</td>
+                <td class="py-4 px-4 font-medium text-[#064e3b] bg-emerald-50/40">Pengadaan material dan jadwal kerja bakti disepakati sesuai rencana teknis.</td>
               </tr>
-              <tr class="hover:bg-emerald-50/30">
-                <td class="py-4 px-4 text-center font-bold text-emerald-900">4</td>
-                <td class="py-4 px-4 font-bold text-gray-900">Lain-lain &amp; Usulan Warga</td>
-                <td class="py-4 px-4 text-gray-700 whitespace-nowrap">21.00 – 21.30 WIB</td>
-                <td class="py-4 px-4 text-gray-700">Peserta Rapat &amp; Seksi Terkait</td>
-                <td class="py-4 px-4 text-gray-700 leading-relaxed">Penampungan aspirasi warga terkait kelancaran akses jalan selama pembangunan, ketertiban lingkungan, dan usulan teknis pendukung.</td>
-                <td class="py-4 px-4 text-emerald-900 font-medium bg-emerald-50/40">Usulan warga dicatat untuk ditindaklanjuti bersama seksi terkait.</td>
+              <tr class="hover:bg-slate-50">
+                <td class="py-4 px-4 text-center font-bold text-[#064e3b]">4</td>
+                <td class="py-4 px-4 font-bold text-slate-900">Lain-lain &amp; Usulan Warga</td>
+                <td class="py-4 px-4 text-slate-600 whitespace-nowrap">21.00 – 21.30</td>
+                <td class="py-4 px-4 text-slate-700 leading-relaxed">Penampungan aspirasi warga terkait kelancaran akses jalan selama pembangunan, ketertiban lingkungan, dan usulan teknis pendukung.</td>
+                <td class="py-4 px-4 font-medium text-[#064e3b] bg-emerald-50/40">Usulan warga dicatat untuk ditindaklanjuti bersama seksi terkait.</td>
               </tr>
-              <tr class="hover:bg-emerald-50/30">
-                <td class="py-4 px-4 text-center font-bold text-emerald-900">5</td>
-                <td class="py-4 px-4 font-bold text-gray-900">Penutup &amp; Kesimpulan</td>
-                <td class="py-4 px-4 text-gray-700 whitespace-nowrap">21.30 WIB – Selesai</td>
-                <td class="py-4 px-4 text-gray-700">Pimpinan Rapat</td>
-                <td class="py-4 px-4 text-gray-700 leading-relaxed">Penetapan kesimpulan musyawarah, komitmen bersama terhadap hasil rapat pembangunan, serta doa penutup bersama.</td>
-                <td class="py-4 px-4 text-emerald-900 font-medium bg-emerald-50/40">Seluruh keputusan disepakati secara musyawarah mufakat.</td>
+              <tr class="hover:bg-slate-50">
+                <td class="py-4 px-4 text-center font-bold text-[#064e3b]">5</td>
+                <td class="py-4 px-4 font-bold text-slate-900">Penutup &amp; Kesimpulan</td>
+                <td class="py-4 px-4 text-slate-600 whitespace-nowrap">21.30 – Selesai</td>
+                <td class="py-4 px-4 text-slate-700 leading-relaxed">Penetapan kesimpulan musyawarah, komitmen bersama terhadap hasil rapat pembangunan, serta doa penutup bersama.</td>
+                <td class="py-4 px-4 font-medium text-[#064e3b] bg-emerald-50/40">Seluruh keputusan disepakati secara musyawarah mufakat.</td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      <!-- Catatan Tambahan, Rencana Berikutnya & Action Items -->
+      <!-- Catatan Tindak Lanjut & Pengesahan -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="bg-cream-50 rounded-2xl border border-cream-200 p-5 shadow-sm print-shadow-none">
-          <h3 class="text-sm font-bold text-amber-900 uppercase tracking-wider mb-3">Tindak Lanjut Utama (Action Items)</h3>
-          <ol class="space-y-2.5 text-sm text-gray-800 list-decimal list-inside">
-            <li class="bg-white rounded-xl p-3 border border-amber-100">
+        <div class="bg-[#fef3c7]/50 rounded-2xl border border-[#d97706]/30 p-5 print-card">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-[#92400e] mb-3">Catatan Tindak Lanjut (Action Items)</h3>
+          <ol class="space-y-2.5 text-sm text-slate-800 list-decimal list-inside">
+            <li class="bg-white rounded-xl p-3 border border-amber-200 font-medium">
               Pengadaan material semen dan pasir sesuai arahan seksi teknis.
             </li>
-            <li class="bg-white rounded-xl p-3 border border-amber-100">
+            <li class="bg-white rounded-xl p-3 border border-amber-200 font-medium">
               Sosialisasi jadwal kerja bakti swadaya warga.
             </li>
           </ol>
         </div>
 
-        <div class="bg-emerald-50/70 rounded-2xl border border-emerald-200 p-5 shadow-sm print-shadow-none">
-          <h3 class="text-sm font-bold text-emerald-900 uppercase tracking-wider mb-3">Rencana Pertemuan Berikutnya</h3>
-          <div class="bg-white rounded-xl p-4 border border-emerald-100 space-y-2 text-sm">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 print-card flex flex-col justify-center">
+          <div class="grid grid-cols-2 gap-6 text-center text-sm">
             <div>
-              <span class="text-gray-500 text-xs block">Agenda</span>
-              <span class="font-bold text-gray-900">Pertemuan Rutin Malem Seloso Kliwon bulan berikutnya</span>
+              <p class="text-slate-500 text-xs">Mengetahui, Ketua RW</p>
+              <div class="h-16"></div>
+              <p class="font-bold text-slate-900 underline underline-offset-4">Suyanto</p>
             </div>
             <div>
-              <span class="text-gray-500 text-xs block">Tempat / Lokasi</span>
-              <span class="font-bold text-gray-900">Menyesuaikan jadwal giliran warga</span>
+              <p class="text-slate-500 text-xs">Notulis / Sekretaris II</p>
+              <div class="h-16"></div>
+              <p class="font-bold text-slate-900 underline underline-offset-4">Muh. Zainudin</p>
             </div>
           </div>
         </div>
       </div>
+    </section>
 
-      <!-- Blok Tanda Tangan Notulen -->
-      <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm print-shadow-none p-6">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 text-center text-sm max-w-2xl mx-auto">
-          <div>
-            <p class="text-gray-500">Mengetahui,</p>
-            <p class="font-semibold text-gray-900 mt-0.5">Ketua RW</p>
-            <div class="h-20"></div>
-            <p class="font-bold text-gray-900 underline underline-offset-4">Suyanto</p>
-          </div>
-          <div>
-            <p class="text-gray-500">Tegalmulyo, 28 Desember 2026</p>
-            <p class="font-semibold text-gray-900 mt-0.5">Notulis / Sekretaris II</p>
-            <div class="h-20"></div>
-            <p class="font-bold text-gray-900 underline underline-offset-4">Muh. Zainudin</p>
+    <!-- =================================================================
+         TAB 4: IURAN WARGA (JIMPITAN & KEBERSIHAN) - 90 WARGA
+    ================================================================== -->
+    <section id="panel-iuran" class="tab-panel hidden space-y-6">
+      <!-- Info Periode & KPI Iuran -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div class="md:col-span-5 bg-[#064e3b] text-white rounded-2xl p-5 shadow-sm print-card">
+          <div class="text-xs font-semibold text-emerald-200 uppercase tracking-wider">Periode Aktif Selapan</div>
+          <div class="text-lg font-extrabold mt-1">24 Nov 2026 s.d. 28 Des 2026</div>
+          <div class="text-xs text-emerald-100 mt-2">
+            Target per warga: <strong class="text-[#fef3c7]">Rp 15.000</strong> (Jimpitan Rp 5.000 + Kebersihan Rp 10.000)
           </div>
         </div>
+        <div class="md:col-span-7 grid grid-cols-3 gap-3">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm text-center flex flex-col justify-center">
+            <div class="text-xs font-semibold text-slate-500">Total Warga</div>
+            <div id="iuran-kpi-total" class="text-2xl font-extrabold text-slate-900 mt-1">90</div>
+          </div>
+          <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-200 shadow-sm text-center flex flex-col justify-center">
+            <div class="text-xs font-semibold text-[#065f46]">Lunas</div>
+            <div id="iuran-kpi-lunas" class="text-2xl font-extrabold text-[#064e3b] mt-1">5</div>
+            <div id="iuran-kpi-nominal" class="text-[11px] font-bold text-[#065f46]">Rp 75.000</div>
+          </div>
+          <div class="bg-[#fef3c7]/60 rounded-2xl p-4 border border-amber-200 shadow-sm text-center flex flex-col justify-center">
+            <div class="text-xs font-semibold text-[#92400e]">Belum Bayar</div>
+            <div id="iuran-kpi-belum" class="text-2xl font-extrabold text-[#d97706] mt-1">85</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel 90 Warga -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print-card overflow-hidden">
+        <div class="p-5 border-b border-slate-100 bg-slate-50/70 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Rekap Iuran Warga RW 05 (90 KK)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Klik status untuk mengubah Lunas / Belum Bayar. Otomatis memperbarui nominal, KPI, dan teks laporan WhatsApp.</p>
+            </div>
+            <div class="no-print flex flex-wrap gap-2">
+              <button onclick="resetWarga()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                Reset Excel
+              </button>
+              <button onclick="exportWargaCSV()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#065f46] text-white hover:bg-[#064e3b] transition cursor-pointer">
+                Ekspor CSV Rekap Warga
+              </button>
+            </div>
+          </div>
+
+          <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="relative w-full sm:max-w-xs">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+              <input id="search-warga" type="text" oninput="renderWargaTable()" placeholder="Cari nama warga..." class="w-full pl-9 pr-4 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#10b981]">
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setFilterWarga('semua')" id="fw-semua" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#064e3b] text-white cursor-pointer">Semua (90)</button>
+              <button onclick="setFilterWarga('lunas')" id="fw-lunas" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-emerald-50 cursor-pointer">Lunas (5)</button>
+              <button onclick="setFilterWarga('belum')" id="fw-belum" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-amber-50 cursor-pointer">Belum (85)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="sticky top-0 z-10">
+              <tr class="bg-slate-100 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-600">
+                <th class="py-3 px-4 w-14 text-center">No</th>
+                <th class="py-3 px-4">Nama Warga / KK</th>
+                <th class="py-3 px-4 text-right w-32">Jimpitan</th>
+                <th class="py-3 px-4 text-right w-32">Kebersihan</th>
+                <th class="py-3 px-4 text-right w-32">Total</th>
+                <th class="py-3 px-4 text-center w-40">Status</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-warga" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="empty-warga" class="hidden py-10 text-center text-sm text-slate-500">
+          Tidak ada nama warga yang cocok dengan pencarian Anda.
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 5: SALDO KAS & PUBLIKASI WA
+    ================================================================== -->
+    <section id="panel-kas" class="tab-panel hidden space-y-6">
+      <!-- Tabel Rekapitulasi Saldo Kas RW 05 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print-card overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Rekapitulasi Saldo Kas RW 05</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Posisi saldo awal dan akhir per 5 pos kas Dukuh Tegalmulyo</p>
+          </div>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-[#064e3b] w-fit">
+            5 Pos Kas Aktif
+          </span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#064e3b] text-white text-xs uppercase tracking-wider">
+                <th class="py-3.5 px-4 w-14 text-center">No</th>
+                <th class="py-3.5 px-4">Nama Pos Kas</th>
+                <th class="py-3.5 px-4 text-right">Saldo Awal</th>
+                <th class="py-3.5 px-4 text-right">Saldo Akhir</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-sm">
+              <tr class="hover:bg-slate-50">
+                <td class="py-3.5 px-4 text-center font-semibold text-slate-500">1</td>
+                <td class="py-3.5 px-4 font-bold text-slate-900">Kas Dukuh Tegalmulyo</td>
+                <td class="py-3.5 px-4 text-right text-slate-600">Rp 8.274.700</td>
+                <td class="py-3.5 px-4 text-right font-bold text-[#064e3b]">Rp 8.274.700</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="py-3.5 px-4 text-center font-semibold text-slate-500">2</td>
+                <td class="py-3.5 px-4 font-bold text-slate-900">Kas Fakir Miskin</td>
+                <td class="py-3.5 px-4 text-right text-slate-600">Rp 6.439.000</td>
+                <td class="py-3.5 px-4 text-right font-bold text-[#064e3b]">Rp 6.439.000</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="py-3.5 px-4 text-center font-semibold text-slate-500">3</td>
+                <td class="py-3.5 px-4 font-bold text-slate-900">Kas Kebersihan</td>
+                <td class="py-3.5 px-4 text-right text-slate-600">Rp 2.830.000</td>
+                <td class="py-3.5 px-4 text-right font-bold text-[#064e3b]">Rp 2.830.000</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="py-3.5 px-4 text-center font-semibold text-slate-500">4</td>
+                <td class="py-3.5 px-4 font-bold text-slate-900">Kas Kesehatan</td>
+                <td class="py-3.5 px-4 text-right text-slate-600">Rp 3.000.000</td>
+                <td class="py-3.5 px-4 text-right font-bold text-[#064e3b]">Rp 3.000.000</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="py-3.5 px-4 text-center font-semibold text-slate-500">5</td>
+                <td class="py-3.5 px-4 font-bold text-slate-900">Kas Inventaris</td>
+                <td class="py-3.5 px-4 text-right text-slate-600">Rp 585.000</td>
+                <td class="py-3.5 px-4 text-right font-bold text-[#064e3b]">Rp 585.000</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr class="bg-[#fef3c7] border-t-2 border-[#d97706]">
+                <td colspan="2" class="py-4 px-4 font-extrabold text-[#92400e] uppercase text-xs tracking-wider">Total Saldo Kas RW 05</td>
+                <td class="py-4 px-4 text-right font-extrabold text-[#92400e]">Rp 21.128.700</td>
+                <td class="py-4 px-4 text-right font-extrabold text-[#064e3b] text-base">Rp 21.128.700</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Generator Laporan WhatsApp -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print-card p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#10b981]"></span>
+              Generator Laporan WhatsApp Otomatis
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Teks otomatis diperbarui saat status Kehadiran Panitia atau Iuran Warga diubah.</p>
+          </div>
+          <button onclick="copyWA()" class="no-print inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-[#10b981] hover:bg-[#059669] text-white shadow-sm transition active:scale-95 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+            </svg>
+            Salin ke Clipboard
+          </button>
+        </div>
+
+        <!-- Pilihan Format -->
+        <div class="no-print flex flex-wrap gap-2">
+          <button onclick="setWAFormat(1)" id="wa-btn-1" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#064e3b] text-white cursor-pointer">
+            Format 1: Laporan Lengkap (+ Belum Bayar)
+          </button>
+          <button onclick="setWAFormat(2)" id="wa-btn-2" class="px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-emerald-50 cursor-pointer">
+            Format 2: Ringkas &amp; Saldo Kas
+          </button>
+          <button onclick="setWAFormat(3)" id="wa-btn-3" class="px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-amber-50 cursor-pointer">
+            Format 3: Undangan + Kas &amp; Iuran
+          </button>
+        </div>
+
+        <textarea id="wa-output" readonly rows="15" class="w-full p-4 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-800 font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#10b981]"></textarea>
       </div>
     </section>
 
   </main>
 
   <!-- Footer -->
-  <footer class="no-print border-t border-gray-200 bg-white mt-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
-      <span>&copy; 2026 Panitia Pembangunan Dukuh Tegalmulyo, Desa Polan, Polanharjo, Klaten.</span>
-      <span>Data tersinkron lokal via browser (localStorage)</span>
+  <footer class="no-print border-t border-slate-200 bg-white mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>&copy; 2026 RW 05 &amp; Panitia Pembangunan Dukuh Tegalmulyo, Desa Polan, Kec. Polanharjo, Kab. Klaten.</span>
+      <span>Perubahan tersimpan otomatis di perangkat ini (localStorage).</span>
     </div>
   </footer>
 
-  <!-- Script Logika Dashboard -->
+  <!-- Script Aplikasi -->
   <script>
-    // Data asli 34 peserta dari file Excel
-    const INITIAL_PARTICIPANTS = [
+    // =========================================================
+    // 1. DATA AWAL PANITIA (34 PESERTA PERSIS SESUAI EXCEL)
+    // =========================================================
+    const INITIAL_PANITIA = [
       { no: 1,  nama: "Bapak Tri Wahyudi, SE", hadir: false },
       { no: 2,  nama: "Bapak H. Hartoyo", hadir: false },
       { no: 3,  nama: "Bapak Drs. H. Ahmadi, S.H.", hadir: false },
@@ -725,93 +854,153 @@
       { no: 34, nama: "Kelompok Kebersihan", hadir: false }
     ];
 
-    const STORAGE_KEY = "tegalmulyo_presensi_v1";
-    let participants = [];
-    let currentFilter = "semua";
-    let attendanceChart = null;
+    // =========================================================
+    // 2. DATA AWAL 90 WARGA (5 LUNAS, 85 BELUM BAYAR)
+    // =========================================================
+    const NAMA_90_WARGA = [
+      "Iksan/Endah", "M. Aulia Rahman", "Dwi Wahyuni", "Nur Hayati", "Sukini",
+      "Bapak Tri Wahyudi, SE", "Bapak H. Hartoyo", "Bapak Drs. H. Ahmadi, S.H.", "Bapak Qomarudin, S.Pd.", "Bapak Zainal Abidin Ak.",
+      "Bapak Ilham Triwindarnanto", "Bapak Suwarno", "Bapak Ismuri", "Bapak Bushoiri", "Bapak Mulyadi",
+      "Bapak Suparno", "Bapak Triyanto", "Bapak H. Wahyudi", "Bapak Sriyana", "Bapak H. Yudo Lelono",
+      "Bapak Sumadi", "Bapak Junaidi", "Bapak Muhammad Widianto", "Bapak Aulia Rahmadi M.", "Bapak Suyanto",
+      "Bapak Muhammad Zainudin", "Bapak Haryanta, S. Sos.", "Bapak Agus Fitrianto, SE", "Sdr. Zubaidi", "Bapak Maisuri",
+      "Bapak Haryadi", "Bapak H. M. Irvan Faisal", "Bapak Seno Hariwibowo", "Bapak Sri Purmarwanto", "Bapak Walidi",
+      "Bapak Suradi", "Bapak Suparman", "Bapak Sugiyanto", "Bapak Slamet Widodo", "Bapak Widodo",
+      "Bapak Joko Santoso", "Bapak Wahyu Hidayat", "Bapak Bambang Irawan", "Bapak Eko Prasetyo", "Bapak Hendro Wibowo",
+      "Bapak Arif Rahman", "Bapak Rudi Hartono", "Bapak Fajar Nugroho", "Bapak Andi Saputra", "Bapak Dedi Kurniawan",
+      "Bapak Agus Salim", "Bapak Taufik Hidayat", "Bapak Hermawan", "Bapak Kusnandar", "Bapak Sudirman",
+      "Bapak Suryadi", "Bapak Martono", "Bapak Paimin", "Bapak Wagiman", "Bapak Tukiman",
+      "Bapak Ngatimin", "Bapak Sarjono", "Bapak Karso", "Bapak Parno", "Bapak Sunarto",
+      "Bapak Darmawan", "Bapak Sutrisno", "Bapak Maryono", "Bapak Legiman", "Bapak Kasino",
+      "Bapak Ponimin", "Bapak Suroso", "Bapak Tugimin", "Bapak Yanto", "Bapak Santoso",
+      "Ibu Siti Aminah", "Ibu Sri Lestari", "Ibu Sulastri", "Ibu Sumarni", "Ibu Tukiyem",
+      "Ibu Ngatini", "Ibu Partini", "Ibu Wagiyem", "Ibu Suyatmi", "Ibu Maryati",
+      "Ibu Ratna Sari", "Ibu Dewi Rahayu", "Ibu Fatimah", "Ibu Endang Susanti", "Ibu Hartini"
+    ];
+
+    const INITIAL_WARGA = NAMA_90_WARGA.map((nama, idx) => ({
+      no: idx + 1,
+      nama: nama,
+      lunas: idx < 5 // 5 warga pertama Lunas (Rp 75.000)
+    }));
+
+    const KEY_PANITIA = "rw05_tegalmulyo_panitia_v1";
+    const KEY_WARGA   = "rw05_tegalmulyo_warga_v1";
+
+    let panitiaList = [];
+    let wargaList = [];
+    let filterPanitia = "semua";
+    let filterWarga = "semua";
+    let currentWAFormat = 1;
+    let doughnutChart = null;
+    let barChart = null;
     let toastTimer = null;
 
-    // Muat data dari localStorage atau data awal Excel
-    function loadData() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          participants = JSON.parse(saved);
-        } else {
-          participants = INITIAL_PARTICIPANTS.map(p => ({ ...p }));
-        }
-      } catch (e) {
-        participants = INITIAL_PARTICIPANTS.map(p => ({ ...p }));
-      }
+    function formatRupiah(angka) {
+      return "Rp " + Number(angka).toLocaleString("id-ID");
     }
 
-    function saveData() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(participants));
-      } catch (e) {
-        // Abaikan jika storage penuh / diblokir
-      }
-    }
-
-    function showToast(message) {
-      const toast = document.getElementById("toast");
-      const msg = document.getElementById("toast-msg");
-      msg.textContent = message;
-      toast.classList.remove("hidden");
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      el.classList.remove("hidden");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add("hidden");
-      }, 2600);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
+    // Muat & Simpan localStorage
+    function loadAllData() {
+      try {
+        const sp = localStorage.getItem(KEY_PANITIA);
+        panitiaList = sp ? JSON.parse(sp) : INITIAL_PANITIA.map(x => ({ ...x }));
+      } catch (e) {
+        panitiaList = INITIAL_PANITIA.map(x => ({ ...x }));
+      }
+      try {
+        const sw = localStorage.getItem(KEY_WARGA);
+        wargaList = sw ? JSON.parse(sw) : INITIAL_WARGA.map(x => ({ ...x }));
+      } catch (e) {
+        wargaList = INITIAL_WARGA.map(x => ({ ...x }));
+      }
+    }
+
+    function savePanitia() {
+      try { localStorage.setItem(KEY_PANITIA, JSON.stringify(panitiaList)); } catch (e) {}
+    }
+
+    function saveWarga() {
+      try { localStorage.setItem(KEY_WARGA, JSON.stringify(wargaList)); } catch (e) {}
     }
 
     // Navigasi Tab
-    function switchTab(tabName) {
-      const tabs = ["ringkasan", "kehadiran", "undangan", "notulen"];
+    function switchTab(name) {
+      const tabs = ["overview", "panitia", "notulen", "iuran", "kas"];
       tabs.forEach(t => {
-        const panel = document.getElementById(`tab-${t}`);
-        const btn = document.getElementById(`btn-${t}`);
-        if (t === tabName) {
+        const panel = document.getElementById(`panel-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === name) {
           panel.classList.remove("hidden");
-          btn.className = "tab-active inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer";
+          panel.classList.add("print-active");
+          btn.className = "tab-btn-active inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition cursor-pointer";
         } else {
           panel.classList.add("hidden");
-          btn.className = "tab-inactive inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer";
+          panel.classList.remove("print-active");
+          btn.className = "tab-btn-inactive inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition cursor-pointer";
         }
       });
     }
 
-    // Update KPI, Filter label, dan Grafik Donat
-    function updateSummaryAndChart() {
-      const total = participants.length;
-      const hadir = participants.filter(p => p.hadir).length;
-      const belum = total - hadir;
-      const pct = total > 0 ? Math.round((hadir / total) * 100) : 0;
+    function printActiveTab(tabName) {
+      switchTab(tabName);
+      setTimeout(() => window.print(), 100);
+    }
 
-      document.getElementById("kpi-total").textContent = total;
-      document.getElementById("kpi-hadir").textContent = hadir;
-      document.getElementById("kpi-belum").textContent = belum;
-      document.getElementById("kpi-persen").textContent = `${pct}%`;
-      document.getElementById("chart-center-pct").textContent = `${pct}%`;
-      document.getElementById("legend-hadir").textContent = `${hadir} Orang`;
-      document.getElementById("legend-belum").textContent = `${belum} Orang`;
+    // Update KPI Terpadu & Grafik
+    function updateAllKPIAndCharts() {
+      const totalP = panitiaList.length;
+      const hadirP = panitiaList.filter(p => p.hadir).length;
+      const belumP = totalP - hadirP;
+      const pctP = totalP > 0 ? Math.round((hadirP / totalP) * 100) : 0;
 
-      document.getElementById("filter-semua").textContent = `Semua (${total})`;
-      document.getElementById("filter-hadir").textContent = `Hadir (${hadir})`;
-      document.getElementById("filter-belum").textContent = `Belum (${belum})`;
+      document.getElementById("ov-hadir").textContent = hadirP;
+      document.getElementById("ov-hadir-pct").textContent = `${pctP}%`;
+      document.getElementById("chart-doughnut-pct").textContent = `${pctP}%`;
+      document.getElementById("ov-legend-hadir").textContent = `${hadirP} Orang`;
+      document.getElementById("ov-legend-belum").textContent = `${belumP} Orang`;
 
-      if (attendanceChart) {
-        attendanceChart.data.datasets[0].data = [hadir, belum];
-        attendanceChart.update();
+      document.getElementById("fp-semua").textContent = `Semua (${totalP})`;
+      document.getElementById("fp-hadir").textContent = `Hadir (${hadirP})`;
+      document.getElementById("fp-belum").textContent = `Belum (${belumP})`;
+
+      const totalW = wargaList.length;
+      const lunasW = wargaList.filter(w => w.lunas).length;
+      const belumW = totalW - lunasW;
+      const nominalW = lunasW * 15000;
+
+      document.getElementById("ov-lunas").textContent = lunasW;
+      document.getElementById("ov-iuran-rupiah").textContent = formatRupiah(nominalW);
+      document.getElementById("iuran-kpi-total").textContent = totalW;
+      document.getElementById("iuran-kpi-lunas").textContent = lunasW;
+      document.getElementById("iuran-kpi-nominal").textContent = formatRupiah(nominalW);
+      document.getElementById("iuran-kpi-belum").textContent = belumW;
+
+      document.getElementById("fw-semua").textContent = `Semua (${totalW})`;
+      document.getElementById("fw-lunas").textContent = `Lunas (${lunasW})`;
+      document.getElementById("fw-belum").textContent = `Belum (${belumW})`;
+
+      // Update Doughnut Chart
+      if (doughnutChart) {
+        doughnutChart.data.datasets[0].data = [hadirP, belumP];
+        doughnutChart.update();
       } else {
-        const ctx = document.getElementById("attendanceChart").getContext("2d");
-        attendanceChart = new Chart(ctx, {
+        const ctxD = document.getElementById("chartDoughnut").getContext("2d");
+        doughnutChart = new Chart(ctxD, {
           type: "doughnut",
           data: {
             labels: ["Hadir (Tanda Tangan)", "Belum Tanda Tangan"],
             datasets: [{
-              data: [hadir, belum],
-              backgroundColor: ["#059669", "#fbbf24"],
-              hoverBackgroundColor: ["#047857", "#f59e0b"],
+              data: [hadirP, belumP],
+              backgroundColor: ["#10b981", "#d97706"],
               borderWidth: 3,
               borderColor: "#ffffff"
             }]
@@ -821,77 +1010,196 @@
             maintainAspectRatio: false,
             cutout: "70%",
             plugins: {
+              legend: { display: false }
+            }
+          }
+        });
+      }
+
+      // Init Bar Chart Pemasukan Bulanan 2026
+      if (!barChart) {
+        const ctxB = document.getElementById("chartBar").getContext("2d");
+        barChart = new Chart(ctxB, {
+          type: "bar",
+          data: {
+            labels: ["Oktober 2026", "November 2026", "Desember 2026"],
+            datasets: [
+              {
+                label: "Jimpitan",
+                data: [30000, 415000, 5000],
+                backgroundColor: "#065f46",
+                borderRadius: 6
+              },
+              {
+                label: "Kebersihan",
+                data: [50000, 790000, 10000],
+                backgroundColor: "#d97706",
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
               legend: { display: false },
               tooltip: {
                 callbacks: {
-                  label: function(context) {
-                    const value = context.raw || 0;
-                    const p = total > 0 ? Math.round((value / total) * 100) : 0;
-                    return ` ${context.label}: ${value} orang (${p}%)`;
-                  }
+                  label: ctx => ` ${ctx.dataset.label}: ${formatRupiah(ctx.raw)}`
                 }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  callback: value => "Rp " + (value / 1000) + "rb"
+                },
+                grid: { color: "#e2e8f0" }
+              },
+              x: {
+                grid: { display: false }
               }
             }
           }
         });
       }
+
+      generateWA();
     }
 
-    // Set filter tombol aktif
-    function setFilter(filter) {
-      currentFilter = filter;
-      const styles = {
-        active: "px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-700 text-white shadow-sm cursor-pointer",
-        inactive: "px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 cursor-pointer"
-      };
-      ["semua", "hadir", "belum"].forEach(f => {
-        document.getElementById(`filter-${f}`).className = (f === filter) ? styles.active : styles.inactive;
+    // =========================================================
+    // 3. TABEL PANITIA (34 PESERTA)
+    // =========================================================
+    function setFilterPanitia(f) {
+      filterPanitia = f;
+      ["semua", "hadir", "belum"].forEach(id => {
+        document.getElementById(`fp-${id}`).className =
+          id === f
+            ? "px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#064e3b] text-white cursor-pointer"
+            : "px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer";
       });
-      renderTable();
+      renderPanitiaTable();
     }
 
-    // Render tabel daftar hadir
-    function renderTable() {
-      const tbody = document.getElementById("attendance-tbody");
-      const empty = document.getElementById("empty-state");
-      const keyword = (document.getElementById("search-input").value || "").toLowerCase().trim();
+    function renderPanitiaTable() {
+      const q = (document.getElementById("search-panitia").value || "").toLowerCase().trim();
+      const tbody = document.getElementById("tbody-panitia");
+      const empty = document.getElementById("empty-panitia");
 
-      const filtered = participants.filter(p => {
-        const matchSearch = p.nama.toLowerCase().includes(keyword);
-        if (!matchSearch) return false;
-        if (currentFilter === "hadir") return p.hadir;
-        if (currentFilter === "belum") return !p.hadir;
+      const data = panitiaList.filter(p => {
+        if (!p.nama.toLowerCase().includes(q)) return false;
+        if (filterPanitia === "hadir") return p.hadir;
+        if (filterPanitia === "belum") return !p.hadir;
         return true;
       });
 
-      if (filtered.length === 0) {
+      if (!data.length) {
         tbody.innerHTML = "";
         empty.classList.remove("hidden");
         return;
       }
-
       empty.classList.add("hidden");
-      tbody.innerHTML = filtered.map(p => {
-        const badgeClass = p.hadir
-          ? "bg-emerald-100 text-emerald-800 border-emerald-200 hover:bg-emerald-200"
-          : "bg-amber-100 text-amber-800 border-amber-200 hover:bg-amber-200";
-        const badgeText = p.hadir ? "Hadir (Tanda Tangan)" : "Belum Tanda Tangan";
-        const dotClass = p.hadir ? "bg-emerald-600" : "bg-amber-500";
-        const btnText = p.hadir ? "Tandai Belum" : "Tandai Hadir";
 
+      tbody.innerHTML = data.map(p => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-3 px-4 text-center text-slate-500 font-medium">${p.no}</td>
+          <td class="py-3 px-4 font-semibold text-slate-900">${p.nama}</td>
+          <td class="py-3 px-4 text-center">
+            <button onclick="togglePanitia(${p.no})" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
+              p.hadir
+                ? 'bg-emerald-100 text-[#064e3b] border-emerald-200 hover:bg-emerald-200'
+                : 'bg-[#fef3c7] text-[#92400e] border-amber-200 hover:bg-amber-200'
+            }">
+              <span class="w-1.5 h-1.5 rounded-full ${p.hadir ? 'bg-[#10b981]' : 'bg-[#d97706]'}"></span>
+              ${p.hadir ? 'Hadir (Tanda Tangan)' : 'Belum Tanda Tangan'}
+            </button>
+          </td>
+          <td class="py-3 px-4 text-right no-print">
+            <button onclick="togglePanitia(${p.no})" class="text-xs font-semibold text-[#065f46] hover:text-[#064e3b] underline underline-offset-2 cursor-pointer">
+              ${p.hadir ? 'Tandai Belum' : 'Tandai Hadir'}
+            </button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function togglePanitia(no) {
+      const p = panitiaList.find(x => x.no === no);
+      if (!p) return;
+      p.hadir = !p.hadir;
+      savePanitia();
+      updateAllKPIAndCharts();
+      renderPanitiaTable();
+      showToast(`${p.nama}: ${p.hadir ? "Hadir (Tanda Tangan)" : "Belum Tanda Tangan"}`);
+    }
+
+    function resetPanitia() {
+      panitiaList = INITIAL_PANITIA.map(x => ({ ...x }));
+      savePanitia();
+      updateAllKPIAndCharts();
+      renderPanitiaTable();
+      showToast("Daftar hadir panitia dikembalikan ke data awal Excel.");
+    }
+
+    function exportPanitiaCSV() {
+      const header = ["No", "Nama Peserta", "Status Kehadiran"];
+      const rows = panitiaList.map(p => [p.no, `"${p.nama.replace(/"/g, '""')}"`, p.hadir ? "Hadir (Tanda Tangan)" : "Belum Tanda Tangan"]);
+      downloadCSV("Daftar_Hadir_Panitia_Tegalmulyo.csv", [header, ...rows]);
+    }
+
+    // =========================================================
+    // 4. TABEL IURAN WARGA (90 KK)
+    // =========================================================
+    function setFilterWarga(f) {
+      filterWarga = f;
+      ["semua", "lunas", "belum"].forEach(id => {
+        document.getElementById(`fw-${id}`).className =
+          id === f
+            ? "px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#064e3b] text-white cursor-pointer"
+            : "px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer";
+      });
+      renderWargaTable();
+    }
+
+    function renderWargaTable() {
+      const q = (document.getElementById("search-warga").value || "").toLowerCase().trim();
+      const tbody = document.getElementById("tbody-warga");
+      const empty = document.getElementById("empty-warga");
+
+      const data = wargaList.filter(w => {
+        if (!w.nama.toLowerCase().includes(q)) return false;
+        if (filterWarga === "lunas") return w.lunas;
+        if (filterWarga === "belum") return !w.lunas;
+        return true;
+      });
+
+      if (!data.length) {
+        tbody.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      tbody.innerHTML = data.map(w => {
+        const jimp = w.lunas ? "Rp 5.000" : "Rp 0";
+        const keb  = w.lunas ? "Rp 10.000" : "Rp 0";
+        const tot  = w.lunas ? "Rp 15.000" : "Rp 0";
         return `
-          <tr class="hover:bg-gray-50/80 transition">
-            <td class="py-3 px-4 text-center text-gray-500 font-medium">${p.no}</td>
-            <td class="py-3 px-4 font-semibold text-gray-900">${p.nama}</td>
-            <td class="py-3 px-4 text-center">
-              <button onclick="toggleStatus(${p.no})" title="Klik untuk mengubah status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${badgeClass}">
-                <span class="w-1.5 h-1.5 rounded-full ${dotClass}"></span>
-                ${badgeText}
-              </button>
-            </td>
-            <td class="py-3 px-4 text-right no-print">
-              <button onclick="toggleStatus(${p.no})" class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 underline underline-offset-2 cursor-pointer">
-                ${btnText}
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-2.5 px-4 text-center text-slate-500 font-medium">${w.no}</td>
+            <td class="py-2.5 px-4 font-semibold text-slate-900">${w.nama}</td>
+            <td class="py-2.5 px-4 text-right text-slate-600">${jimp}</td>
+            <td class="py-2.5 px-4 text-right text-slate-600">${keb}</td>
+            <td class="py-2.5 px-4 text-right font-bold ${w.lunas ? 'text-[#064e3b]' : 'text-slate-400'}">${tot}</td>
+            <td class="py-2.5 px-4 text-center">
+              <button onclick="toggleWarga(${w.no})" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                w.lunas
+                  ? 'bg-emerald-100 text-[#064e3b] border-emerald-200 hover:bg-emerald-200'
+                  : 'bg-[#fef3c7] text-[#92400e] border-amber-200 hover:bg-amber-200'
+              }">
+                <span class="w-1.5 h-1.5 rounded-full ${w.lunas ? 'bg-[#10b981]' : 'bg-[#d97706]'}"></span>
+                ${w.lunas ? 'Lunas' : 'Belum Bayar'}
               </button>
             </td>
           </tr>
@@ -899,52 +1207,162 @@
       }).join("");
     }
 
-    // Toggle status Hadir <-> Belum
-    function toggleStatus(no) {
-      const target = participants.find(p => p.no === no);
-      if (!target) return;
-      target.hadir = !target.hadir;
-      saveData();
-      updateSummaryAndChart();
-      renderTable();
-      showToast(`${target.nama} diubah menjadi ${target.hadir ? "Hadir" : "Belum Tanda Tangan"}.`);
+    function toggleWarga(no) {
+      const w = wargaList.find(x => x.no === no);
+      if (!w) return;
+      w.lunas = !w.lunas;
+      saveWarga();
+      updateAllKPIAndCharts();
+      renderWargaTable();
+      showToast(`${w.nama}: ${w.lunas ? "Lunas (Rp 15.000)" : "Belum Bayar"}`);
     }
 
-    // Reset ke data awal Excel
-    function resetToExcel() {
-      participants = INITIAL_PARTICIPANTS.map(p => ({ ...p }));
-      saveData();
-      updateSummaryAndChart();
-      renderTable();
-      showToast("Data daftar hadir dikembalikan ke data asli Excel.");
+    function resetWarga() {
+      wargaList = INITIAL_WARGA.map(x => ({ ...x }));
+      saveWarga();
+      updateAllKPIAndCharts();
+      renderWargaTable();
+      showToast("Data iuran 90 warga dikembalikan ke data awal Excel.");
     }
 
-    // Export CSV
-    function exportCSV() {
-      const header = ["No", "Nama Peserta", "Status Kehadiran"];
-      const rows = participants.map(p => [
-        p.no,
-        `"${p.nama.replace(/"/g, '""')}"`,
-        p.hadir ? "Hadir (Tanda Tangan)" : "Belum Tanda Tangan"
+    function exportWargaCSV() {
+      const header = ["No", "Nama Warga", "Jimpitan", "Kebersihan", "Total", "Status"];
+      const rows = wargaList.map(w => [
+        w.no,
+        `"${w.nama.replace(/"/g, '""')}"`,
+        w.lunas ? 5000 : 0,
+        w.lunas ? 10000 : 0,
+        w.lunas ? 15000 : 0,
+        w.lunas ? "Lunas" : "Belum Bayar"
       ]);
-      const csvContent = "\uFEFF" + [header.join(","), ...rows.map(r => r.join(","))].join("\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.setAttribute("href", url);
-      link.setAttribute("download", "Rekap_Daftar_Hadir_Tegalmulyo_28Des2026.csv");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      showToast("File CSV berhasil diunduh.");
+      downloadCSV("Rekap_Iuran_Warga_RW05_Tegalmulyo.csv", [header, ...rows]);
     }
 
-    // Inisialisasi saat halaman dimuat
+    function downloadCSV(filename, rowsArray) {
+      const csv = "\uFEFF" + rowsArray.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`File ${filename} berhasil diunduh.`);
+    }
+
+    // =========================================================
+    // 5. GENERATOR LAPORAN WHATSAPP
+    // =========================================================
+    function setWAFormat(fmt) {
+      currentWAFormat = fmt;
+      [1, 2, 3].forEach(i => {
+        document.getElementById(`wa-btn-${i}`).className =
+          i === fmt
+            ? "px-4 py-2 rounded-xl text-xs font-bold bg-[#064e3b] text-white cursor-pointer"
+            : "px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer";
+      });
+      generateWA();
+    }
+
+    function generateWA() {
+      const hadirP = panitiaList.filter(p => p.hadir).length;
+      const totalP = panitiaList.length;
+      const pctP = Math.round((hadirP / totalP) * 100);
+
+      const lunasList = wargaList.filter(w => w.lunas);
+      const belumList = wargaList.filter(w => !w.lunas);
+      const totalNominal = lunasList.length * 15000;
+      const totalJimpitan = lunasList.length * 5000;
+      const totalKebersihan = lunasList.length * 10000;
+
+      const ta = document.getElementById("wa-output");
+      let text = "";
+
+      if (currentWAFormat === 1) {
+        const daftarBelum = belumList.map((w, i) => `${i + 1}. ${w.nama}`).join("\n");
+        text = `*LAPORAN LENGKAP IURAN WARGA RW 05 TEGALMULYO*
+Periode Selapan Aktif: 24 Nov 2026 s.d. 28 Des 2026
+Target: Rp 15.000/warga (Jimpitan Rp 5.000 + Kebersihan Rp 10.000)
+
+*RINGKASAN IURAN:*
+- Total Warga: ${wargaList.length} KK
+- Sudah Lunas: ${lunasList.length} KK (${formatRupiah(totalNominal)})
+  • Jimpitan: ${formatRupiah(totalJimpitan)}
+  • Kebersihan: ${formatRupiah(totalKebersihan)}
+- Belum Bayar: ${belumList.length} KK
+
+*SALDO KAS RW 05 (5 POS):*
+1. Kas Dukuh Tegalmulyo: Rp 8.274.700
+2. Kas Fakir Miskin: Rp 6.439.000
+3. Kas Kebersihan: Rp 2.830.000
+4. Kas Kesehatan: Rp 3.000.000
+5. Kas Inventaris: Rp 585.000
+*TOTAL SALDO: Rp 21.128.700*
+
+*DAFTAR WARGA BELUM BAYAR (${belumList.length} KK):*
+${daftarBelum || "(Semua warga sudah lunas)"}
+
+Terima kasih atas partisipasi dan kekompakan warga RW 05 Dukuh Tegalmulyo.`;
+      } else if (currentWAFormat === 2) {
+        text = `*RINGKASAN IURAN & SALDO KAS RW 05 TEGALMULYO*
+Periode: 24 Nov – 28 Des 2026
+
+• Iuran Lunas: *${lunasList.length} / ${wargaList.length} KK* (${formatRupiah(totalNominal)})
+• Belum Bayar: *${belumList.length} KK*
+
+*SALDO AKHIR KAS RW 05:*
+- Kas Dukuh Tegalmulyo: Rp 8.274.700
+- Kas Fakir Miskin: Rp 6.439.000
+- Kas Kebersihan: Rp 2.830.000
+- Kas Kesehatan: Rp 3.000.000
+- Kas Inventaris: Rp 585.000
+*TOTAL: Rp 21.128.700*
+
+Pengurus RW 05 Dukuh Tegalmulyo`;
+      } else {
+        text = `*UNDANGAN & INFO KAS RW 05 DUKUH TEGALMULYO*
+No. Surat: 12 / XI / PP / 2026
+
+Assalamu'alaikum Warahmatullahi Wabarakatuh.
+Mengharap kehadiran Bapak/Saudara pada:
+*Acara:* Pertemuan Rutin Malem Seloso Kliwon
+*Hari/Tgl:* Senin, 28 Desember 2026
+*Waktu:* 19.30 WIB s.d. Selesai
+*Tempat:* Di Rumah Bapak Seno Hariwibowo
+*Pimpinan Rapat:* Bapak H. Zainal Abidin
+
+*UPDATE RINGKAS:*
+- Kehadiran Panitia Terdaftar: ${hadirP}/${totalP} orang (${pctP}%)
+- Iuran Warga Selapan Aktif: ${lunasList.length}/${wargaList.length} Lunas (${formatRupiah(totalNominal)})
+- Total Saldo Kas RW 05 (5 Pos): *Rp 21.128.700*
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+Ketua RW: Suyanto | Sekretaris II: Muh. Zainudin`;
+      }
+
+      ta.value = text;
+    }
+
+    function copyWA() {
+      const ta = document.getElementById("wa-output");
+      ta.select();
+      ta.setSelectionRange(0, 99999);
+      try {
+        document.execCommand("copy");
+        showToast("Teks laporan WhatsApp berhasil disalin ke clipboard!");
+      } catch (e) {
+        showToast("Gagal menyalin otomatis. Silakan salin manual.");
+      }
+    }
+
+    // Inisialisasi
     window.addEventListener("DOMContentLoaded", () => {
-      loadData();
-      updateSummaryAndChart();
-      renderTable();
+      loadAllData();
+      updateAllKPIAndCharts();
+      renderPanitiaTable();
+      renderWargaTable();
     });
   </script>
 </body>
