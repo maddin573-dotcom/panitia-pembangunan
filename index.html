@@ -502,12 +502,10 @@
       document.getElementById("kpiKepatuhan").textContent = `Kepatuhan ${((lunas / (state.warga.length || 1)) * 100).toFixed(1)}%`;
       document.getElementById("kpiBelum").textContent = belum;
 
-      // Rincian masing-masing kas di Ringkasan
       document.getElementById("kpiKasRinci").innerHTML = state.kas
         .map(k => `<div class="flex justify-between gap-2"><span class="truncate text-slate-600">${k.pos}</span><span class="font-semibold text-slate-800 whitespace-nowrap">${rp(k.akhir)}</span></div>`)
         .join("");
 
-      // Tabel Warga
       const q = document.getElementById("searchWarga").value.toLowerCase();
       const f = document.getElementById("filterStatus").value;
       const tbodyW = document.getElementById("tbodyWarga");
@@ -536,7 +534,6 @@
 
       document.getElementById("listWarga").innerHTML = state.warga.map(w => `<option value="${w.nama}">`).join("");
 
-      // Tabel Kas (masing-masing bagian bersih)
       const tbodyK = document.getElementById("tbodyKas");
       tbodyK.innerHTML = "";
       state.kas.forEach(k => {
@@ -551,7 +548,6 @@
           </tr>`;
       });
 
-      // Charts
       const bul = state.bulanan.filter(b => b.total > 0 || ["Okt", "Nov", "Des"].includes(b.bulan));
       if (chartBulanan) chartBulanan.destroy();
       chartBulanan = new Chart(document.getElementById("chartBulanan"), {
@@ -577,7 +573,6 @@
       });
     }
 
-    // Tabs
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach(b => {
@@ -594,7 +589,6 @@
     document.getElementById("searchWarga").addEventListener("input", renderAll);
     document.getElementById("filterStatus").addEventListener("change", renderAll);
 
-    // Modal Iuran
     function openModalIuran(nama = "") {
       document.getElementById("inNama").value = nama;
       document.getElementById("inTgl").value = new Date().toISOString().split("T")[0];
@@ -639,7 +633,6 @@
       setTimeout(syncFromSheet, 2500);
     });
 
-    // Form Kas
     document.getElementById("kasTgl").value = new Date().toISOString().split("T")[0];
     document.getElementById("formKas").addEventListener("submit", async (e) => {
       e.preventDefault();
