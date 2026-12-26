@@ -197,7 +197,12 @@
         </div>
 
         <div class="space-y-2">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800">II. Susunan Acara & Pembahasan Rapat</h4>
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800">II. Susunan Acara & Pembahasan Rapat</h4>
+            <span id="badgeNotulenSource" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+              Sumber: Fallback Lokal
+            </span>
+          </div>
           <div class="overflow-x-auto border border-slate-200 rounded-lg">
             <table class="w-full text-sm text-left">
               <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
@@ -209,43 +214,7 @@
                   <th class="px-3 py-2.5 whitespace-nowrap">Target Waktu</th>
                 </tr>
               </thead>
-              <tbody id="tbodyNotulenAcara" class="divide-y divide-slate-100 text-slate-700">
-                <tr>
-                  <td class="px-3 py-2.5">1</td>
-                  <td class="px-3 py-2.5 font-medium">Pembukaan</td>
-                  <td class="px-3 py-2.5">Pembukaan dipimpin oleh Ketua Panitia / Pembawa Acara dengan doa bersama dan pengantar agenda musyawarah. Rapat dinyatakan sah.</td>
-                  <td class="px-3 py-2.5">Ketua Panitia / Protokol</td>
-                  <td class="px-3 py-2.5 whitespace-nowrap">19.30 – 19.45 WIB</td>
-                </tr>
-                <tr>
-                  <td class="px-3 py-2.5">2</td>
-                  <td class="px-3 py-2.5 font-medium">Laporan Kas & Keuangan Pembangunan</td>
-                  <td class="px-3 py-2.5">Penyampaian rincian saldo kas masuk, pengeluaran belanja material, sisa anggaran kas pembangunan, dan transparansi laporan. Diterima peserta rapat.</td>
-                  <td class="px-3 py-2.5">Bendahara Pembangunan</td>
-                  <td class="px-3 py-2.5 whitespace-nowrap">19.45 – 20.15 WIB</td>
-                </tr>
-                <tr>
-                  <td class="px-3 py-2.5">3</td>
-                  <td class="px-3 py-2.5 font-medium">Pembahasan Teknis Pembangunan</td>
-                  <td class="px-3 py-2.5">Evaluasi kemajuan fisik pekerjaan, stok material di lokasi, pengaturan jadwal gotong royong warga, dan tindak lanjut teknis sesuai rencana.</td>
-                  <td class="px-3 py-2.5">Seksi Pembangunan / Teknis</td>
-                  <td class="px-3 py-2.5 whitespace-nowrap">20.15 – 21.00 WIB</td>
-                </tr>
-                <tr>
-                  <td class="px-3 py-2.5">4</td>
-                  <td class="px-3 py-2.5 font-medium">Lain-lain & Usulan Warga</td>
-                  <td class="px-3 py-2.5">Aspirasi warga terkait kelancaran akses jalan selama pembangunan, ketertiban lingkungan, dan usulan teknis pendukung dicatat untuk ditindaklanjuti.</td>
-                  <td class="px-3 py-2.5">Peserta Rapat & Seksi Terkait</td>
-                  <td class="px-3 py-2.5 whitespace-nowrap">21.00 – 21.30 WIB</td>
-                </tr>
-                <tr>
-                  <td class="px-3 py-2.5">5</td>
-                  <td class="px-3 py-2.5 font-medium">Penutup & Kesimpulan</td>
-                  <td class="px-3 py-2.5">Penetapan kesimpulan musyawarah, komitmen bersama terhadap hasil rapat pembangunan, dan doa penutup. Disepakati secara musyawarah mufakat.</td>
-                  <td class="px-3 py-2.5">Pimpinan Rapat</td>
-                  <td class="px-3 py-2.5 whitespace-nowrap">21.30 WIB – Selesai</td>
-                </tr>
-              </tbody>
+              <tbody id="tbodyNotulenAcara" class="divide-y divide-slate-100 text-slate-700"></tbody>
             </table>
           </div>
         </div>
@@ -253,9 +222,9 @@
         <div class="space-y-2">
           <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800">III. Catatan Tambahan & Rencana Pertemuan Berikutnya</h4>
           <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 text-sm space-y-2 text-slate-700">
-            <p><strong>Rencana Pertemuan Berikutnya:</strong> Pertemuan Rutin Malem Seloso Kliwon bulan berikutnya (tempat menyesuaikan jadwal giliran warga).</p>
-            <p><strong>Tindak Lanjut Utama:</strong> (1) Pengadaan material semen dan pasir sesuai arahan seksi teknis; (2) Sosialisasi jadwal kerja bakti swadaya warga.</p>
-            <p><strong>Catatan Notulis:</strong> Seluruh keputusan disepakati secara musyawarah mufakat. Rekap daftar presensi peserta terlampir resmi.</p>
+            <p><strong>Rencana Pertemuan Berikutnya:</strong> <span id="notulenRencana">Pertemuan Rutin Malem Seloso Kliwon bulan berikutnya (tempat menyesuaikan jadwal giliran warga).</span></p>
+            <p><strong>Tindak Lanjut Utama:</strong> <span id="notulenTindakLanjut">(1) Pengadaan material semen dan pasir sesuai arahan seksi teknis; (2) Sosialisasi jadwal kerja bakti swadaya warga.</span></p>
+            <p><strong>Catatan Notulis:</strong> <span id="notulenCatatan">Seluruh keputusan disepakati secara musyawarah mufakat. Rekap daftar presensi peserta terlampir resmi.</span></p>
           </div>
         </div>
 
@@ -342,7 +311,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzIxCRis6PBLHszY1yVOR-iCvq4a43Wtx8Vy5ZLdyjVhEI3UVTcdr8fBRgSquL5WOJd/exec";
-    const CACHE_KEY = "rw05_dashboard_cache_v7";
+    const CACHE_KEY = "rw05_dashboard_cache_v8";
     const PENGURUS_PIN = "0505";
 
     const RENTANG_SELAPANAN = {
@@ -350,6 +319,14 @@
       "Nov": "01/11/2026 – 30/11/2026",
       "Des": "01/12/2026 – 31/12/2026"
     };
+
+    const FALLBACK_ACARA = [
+      { no: 1, topik: "Pembukaan", uraian: "Pembukaan dipimpin oleh Ketua Panitia / Pembawa Acara dengan doa bersama dan pengantar agenda musyawarah. Rapat dinyatakan sah.", pj: "Ketua Panitia / Protokol", target: "19.30 – 19.45 WIB" },
+      { no: 2, topik: "Laporan Kas & Keuangan Pembangunan", uraian: "Penyampaian rincian saldo kas masuk, pengeluaran belanja material, sisa anggaran kas pembangunan, dan transparansi laporan. Diterima peserta rapat.", pj: "Bendahara Pembangunan", target: "19.45 – 20.15 WIB" },
+      { no: 3, topik: "Pembahasan Teknis Pembangunan", uraian: "Evaluasi kemajuan fisik pekerjaan, stok material di lokasi, pengaturan jadwal gotong royong warga, dan tindak lanjut teknis sesuai rencana.", pj: "Seksi Pembangunan / Teknis", target: "20.15 – 21.00 WIB" },
+      { no: 4, topik: "Lain-lain & Usulan Warga", uraian: "Aspirasi warga terkait kelancaran akses jalan selama pembangunan, ketertiban lingkungan, dan usulan teknis pendukung dicatat untuk ditindaklanjuti.", pj: "Peserta Rapat & Seksi Terkait", target: "21.00 – 21.30 WIB" },
+      { no: 5, topik: "Penutup & Kesimpulan", uraian: "Penetapan kesimpulan musyawarah, komitmen bersama terhadap hasil rapat pembangunan, dan doa penutup. Disepakati secara musyawarah mufakat.", pj: "Pimpinan Rapat", target: "21.30 WIB – Selesai" }
+    ];
 
     const DEFAULT_DATA = {
       kas: [
@@ -365,6 +342,7 @@
         { bulan: "Des", tanggalAwal: "01/12/2026", jimpitan: 30000, kebersihan: 60000, total: 90000 }
       ],
       notulen: {
+        source: "fallback",
         nomorAgenda: "12 / XI / PP / 2026",
         acara: "Pertemuan Rutin Malem Seloso Kliwon",
         hariTanggal: "Senin, 28 Desember 2026",
@@ -376,7 +354,12 @@
         hadir: "0 Orang",
         belum: "34 Orang",
         persen: "0,0%",
-        susunanAcara: []
+        susunanAcara: [],
+        catatanTambahan: {
+          rencanaBerikutnya: "Pertemuan Rutin Malem Seloso Kliwon bulan berikutnya (tempat menyesuaikan jadwal giliran warga).",
+          tindakLanjut: "(1) Pengadaan material semen dan pasir sesuai arahan seksi teknis; (2) Sosialisasi jadwal kerja bakti swadaya warga.",
+          catatanNotulis: "Seluruh keputusan disepakati secara musyawarah mufakat. Rekap daftar presensi peserta terlampir resmi."
+        }
       },
       warga: []
     };
@@ -390,6 +373,12 @@
     let chartBulanan, chartStatus;
 
     const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+
+    const escapeHtml = (s) => String(s ?? "")
+      .replace(/&/g, "&")
+      .replace(/</g, "<")
+      .replace(/>/g, ">")
+      .replace(/"/g, """);
 
     function sanitizeKas(kasArr) {
       if (!Array.isArray(kasArr)) return DEFAULT_DATA.kas;
@@ -502,6 +491,22 @@
       }
     }
 
+    function mergeNotulen(incoming, prev) {
+      const base = DEFAULT_DATA.notulen;
+      const p = prev || base;
+      const inc = incoming || {};
+      return {
+        ...base,
+        ...p,
+        ...inc,
+        catatanTambahan: {
+          ...base.catatanTambahan,
+          ...(p.catatanTambahan || {}),
+          ...(inc.catatanTambahan || {})
+        }
+      };
+    }
+
     async function syncFromSheet() {
       try {
         const res = await fetch(`${API_URL}?t=${Date.now()}`, { cache: "no-store" });
@@ -511,14 +516,14 @@
             warga: data.warga,
             kas: sanitizeKas(data.kas),
             bulanan: (data.bulanan && data.bulanan.length) ? data.bulanan : state.bulanan,
-            notulen: data.notulen ? { ...DEFAULT_DATA.notulen, ...state.notulen, ...data.notulen } : (state.notulen || DEFAULT_DATA.notulen)
+            notulen: mergeNotulen(data.notulen, state.notulen)
           };
           localStorage.setItem(CACHE_KEY, JSON.stringify(state));
           setBadge("live");
           showToast("Sinkronisasi Google Sheets berhasil.");
         } else {
           state.kas = sanitizeKas(state.kas);
-          if (data && data.notulen) state.notulen = { ...DEFAULT_DATA.notulen, ...state.notulen, ...data.notulen };
+          if (data && data.notulen) state.notulen = mergeNotulen(data.notulen, state.notulen);
           setBadge("cache");
         }
       } catch (e) {
@@ -547,7 +552,7 @@
       document.getElementById("kpiBelum").textContent = belum;
 
       document.getElementById("kpiKasRinci").innerHTML = state.kas
-        .map(k => `<div class="flex justify-between gap-2"><span class="truncate text-slate-600">${k.pos}</span><span class="font-semibold text-slate-800 whitespace-nowrap">${rp(k.akhir)}</span></div>`)
+        .map(k => `<div class="flex justify-between gap-2"><span class="truncate text-slate-600">${escapeHtml(k.pos)}</span><span class="font-semibold text-slate-800 whitespace-nowrap">${rp(k.akhir)}</span></div>`)
         .join("");
 
       if (state.notulen) {
@@ -568,15 +573,33 @@
         setText("notulenBelum", n.belum || "34 Orang");
         setText("notulenPersen", n.persen || "0,0%");
 
+        const cat = n.catatanTambahan || {};
+        setText("notulenRencana", cat.rencanaBerikutnya);
+        setText("notulenTindakLanjut", cat.tindakLanjut);
+        setText("notulenCatatan", cat.catatanNotulis);
+
+        const acaraList = (Array.isArray(n.susunanAcara) && n.susunanAcara.length > 0)
+          ? n.susunanAcara
+          : FALLBACK_ACARA;
+
+        const badgeSrc = document.getElementById("badgeNotulenSource");
+        if (badgeSrc) {
+          const isSheetAcara = Array.isArray(n.susunanAcara) && n.susunanAcara.length > 0 && !n.error;
+          badgeSrc.textContent = isSheetAcara ? "Sumber: Live Sheet Notulen Rapat" : "Sumber: Fallback Lokal";
+          badgeSrc.className = isSheetAcara
+            ? "text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"
+            : "text-[11px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200";
+        }
+
         const tbodyAcara = document.getElementById("tbodyNotulenAcara");
-        if (tbodyAcara && Array.isArray(n.susunanAcara) && n.susunanAcara.length > 0) {
-          tbodyAcara.innerHTML = n.susunanAcara.map(item => `
+        if (tbodyAcara) {
+          tbodyAcara.innerHTML = acaraList.map(item => `
             <tr>
-              <td class="px-3 py-2.5">${item.no}</td>
-              <td class="px-3 py-2.5 font-medium">${item.topik}</td>
-              <td class="px-3 py-2.5">${item.uraian}</td>
-              <td class="px-3 py-2.5">${item.pj}</td>
-              <td class="px-3 py-2.5 whitespace-nowrap">${item.target}</td>
+              <td class="px-3 py-2.5">${escapeHtml(item.no)}</td>
+              <td class="px-3 py-2.5 font-medium">${escapeHtml(item.topik)}</td>
+              <td class="px-3 py-2.5">${escapeHtml(item.uraian)}</td>
+              <td class="px-3 py-2.5">${escapeHtml(item.pj)}</td>
+              <td class="px-3 py-2.5 whitespace-nowrap">${escapeHtml(item.target)}</td>
             </tr>
           `).join("");
         }
@@ -597,28 +620,28 @@
           const safeNama = encodeURIComponent(w.nama);
           tbodyW.innerHTML += `
             <tr class="hover:bg-slate-50">
-              <td class="px-4 py-2.5">${w.no}</td>
-              <td class="px-4 py-2.5 font-medium">${w.nama}</td>
+              <td class="px-4 py-2.5">${escapeHtml(w.no)}</td>
+              <td class="px-4 py-2.5 font-medium">${escapeHtml(w.nama)}</td>
               <td class="px-4 py-2.5 text-right">${rp(w.jimpitan)}</td>
               <td class="px-4 py-2.5 text-right">${rp(w.kebersihan)}</td>
               <td class="px-4 py-2.5 text-right font-semibold">${rp(w.total)}</td>
-              <td class="px-4 py-2.5 text-center"><span class="text-xs px-2.5 py-1 rounded-full font-medium ${badgeCls}">${w.status}</span></td>
+              <td class="px-4 py-2.5 text-center"><span class="text-xs px-2.5 py-1 rounded-full font-medium ${badgeCls}">${escapeHtml(w.status)}</span></td>
               <td class="px-4 py-2.5 text-center no-print whitespace-nowrap space-x-2">
                 <button onclick="requirePengurus(() => openModalIuran('tambah', decodeURIComponent('${safeNama}')))" class="text-xs text-emerald-700 hover:underline font-medium">Input</button>
-                <button onclick="requirePengurus(() => openModalKoreksi(${w.no}))" class="text-xs text-amber-700 hover:underline font-medium">Koreksi</button>
+                <button onclick="requirePengurus(() => openModalKoreksi(${Number(w.no)}))" class="text-xs text-amber-700 hover:underline font-medium">Koreksi</button>
               </td>
             </tr>`;
         });
 
-      document.getElementById("listWarga").innerHTML = state.warga.map(w => `<option value="${w.nama}">`).join("");
+      document.getElementById("listWarga").innerHTML = state.warga.map(w => `<option value="${escapeHtml(w.nama)}">`).join("");
 
       const tbodyK = document.getElementById("tbodyKas");
       tbodyK.innerHTML = "";
       state.kas.forEach(k => {
         tbodyK.innerHTML += `
           <tr class="hover:bg-slate-50">
-            <td class="px-4 py-2.5">${k.no}</td>
-            <td class="px-4 py-2.5 font-medium">${k.pos}</td>
+            <td class="px-4 py-2.5">${escapeHtml(k.no)}</td>
+            <td class="px-4 py-2.5 font-medium">${escapeHtml(k.pos)}</td>
             <td class="px-4 py-2.5 text-right">${rp(k.awal)}</td>
             <td class="px-4 py-2.5 text-right text-emerald-700">${rp(k.masuk)}</td>
             <td class="px-4 py-2.5 text-right text-rose-600">${rp(k.keluar)}</td>
