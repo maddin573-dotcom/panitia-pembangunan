@@ -165,7 +165,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: NOTULEN (LENGKAP) -->
+    <!-- TAB 4: NOTULEN (LENGKAP & SINKRON) -->
     <section id="tab-notulen" class="tab-pane hidden space-y-4">
       <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-5">
         <div class="border-b pb-3 text-center sm:text-left">
@@ -185,15 +185,16 @@
               <p><strong>Tempat Acara:</strong> Di Rumah Bapak Seno Hariwibowo</p>
               <p><strong>Pimpinan Rapat:</strong> Bapak H. Zainal Abidin (Ketua Panitia)</p>
             </div>
-            <p><strong>Peserta Terdaftar:</strong> <span id="notulenTerdaftar">34 Orang</span></p>
-<p><strong>Jumlah Hadir:</strong> <span id="notulenHadir">0 Orang</span></p>
-<p><strong>Belum Tanda Tangan:</strong> <span id="notulenBelum">34 Orang</span></p>
-<p><strong>Tingkat Kehadiran:</strong> <span id="notulenPersen">0,0%</span></p>
-              <p><strong>Tingkat Kehadiran:</strong> 0,0%</p>
+            <div class="space-y-1">
+              <p><strong>Peserta Terdaftar:</strong> <span id="notulenTerdaftar">34 Orang</span></p>
+              <p><strong>Jumlah Hadir:</strong> <span id="notulenHadir">0 Orang</span></p>
+              <p><strong>Belum Tanda Tangan:</strong> <span id="notulenBelum">34 Orang</span></p>
+              <p><strong>Tingkat Kehadiran:</strong> <span id="notulenPersen">0,0%</span></p>
               <p><strong>Notulis Pertemuan:</strong> Muh. Zainudin</p>
             </div>
           </div>
         </div>
+
         <div class="space-y-2">
           <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800">II. Susunan Acara & Pembahasan Rapat</h4>
           <div class="overflow-x-auto border border-slate-200 rounded-lg">
@@ -340,7 +341,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzIxCRis6PBLHszY1yVOR-iCvq4a43Wtx8Vy5ZLdyjVhEI3UVTcdr8fBRgSquL5WOJd/exec";
-    const CACHE_KEY = "rw05_dashboard_cache_v3";
+    const CACHE_KEY = "rw05_dashboard_cache_v4";
     const PENGURUS_PIN = "0505";
 
     const DEFAULT_DATA = {
@@ -356,6 +357,12 @@
         { bulan: "Nov", jimpitan: 415000, kebersihan: 790000, total: 1205000 },
         { bulan: "Des", jimpitan: 5000, kebersihan: 10000, total: 15000 }
       ],
+      notulen: {
+        terdaftar: "34 Orang",
+        hadir: "0 Orang",
+        belum: "34 Orang",
+        persen: "0,0%"
+      },
       warga: []
     };
 
@@ -488,13 +495,15 @@
           state = {
             warga: data.warga,
             kas: sanitizeKas(data.kas),
-            bulanan: (data.bulanan && data.bulanan.length) ? data.bulanan : state.bulanan
+            bulanan: (data.bulanan && data.bulanan.length) ? data.bulanan : state.bulanan,
+            notulen: data.notulen || state.notulen || DEFAULT_DATA.notulen
           };
           localStorage.setItem(CACHE_KEY, JSON.stringify(state));
           setBadge("live");
           showToast("Sinkronisasi Google Sheets berhasil.");
         } else {
           state.kas = sanitizeKas(state.kas);
+          if (data && data.notulen) state.notulen = data.notulen;
           setBadge("cache");
         }
       } catch (e) {
@@ -525,6 +534,17 @@
       document.getElementById("kpiKasRinci").innerHTML = state.kas
         .map(k => `<div class="flex justify-between gap-2"><span class="truncate text-slate-600">${k.pos}</span><span class="font-semibold text-slate-800 whitespace-nowrap">${rp(k.akhir)}</span></div>`)
         .join("");
+
+      if (state.notulen) {
+        const elT = document.getElementById("notulenTerdaftar");
+        const elH = document.getElementById("notulenHadir");
+        const elB = document.getElementById("notulenBelum");
+        const elP = document.getElementById("notulenPersen");
+        if (elT) elT.textContent = state.notulen.terdaftar || "34 Orang";
+        if (elH) elH.textContent = state.notulen.hadir || "0 Orang";
+        if (elB) elB.textContent = state.notulen.belum || "34 Orang";
+        if (elP) elP.textContent = state.notulen.persen || "0,0%";
+      }
 
       const q = document.getElementById("searchWarga").value.toLowerCase();
       const f = document.getElementById("filterStatus").value;
