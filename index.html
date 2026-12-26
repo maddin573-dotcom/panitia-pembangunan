@@ -173,25 +173,25 @@
           <h2 class="text-lg font-bold text-emerald-900">PANITIA PEMBANGUNAN DUKUH TEGALMULYO</h2>
           <p class="text-xs text-slate-500">Desa Polan – Kec. Polanharjo – Kab. Klaten | Sekretariat: Dukuh Tegalmulyo, Kode Pos 57474</p>
           <h3 class="text-base font-bold text-slate-800 mt-3">NOTULEN RAPAT / PERTEMUAN RUTIN</h3>
-          <p class="text-sm text-slate-600">Nomor Agenda: <strong>12 / XI / PP / 2026</strong></p>
+          <p class="text-sm text-slate-600">Nomor Agenda: <strong id="notulenAgenda">12 / XI / PP / 2026</strong></p>
         </div>
 
         <div class="space-y-2">
           <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800">I. Identitas & Keterangan Pertemuan</h4>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm bg-slate-50 p-4 rounded-lg border border-slate-200">
             <div class="space-y-1">
-              <p><strong>Acara / Agenda:</strong> Pertemuan Rutin Malem Seloso Kliwon</p>
-              <p><strong>Hari, Tanggal:</strong> Senin, 28 Desember 2026</p>
-              <p><strong>Waktu Pertemuan:</strong> 19.30 WIB s.d. Selesai</p>
-              <p><strong>Tempat Acara:</strong> Di Rumah Bapak Seno Hariwibowo</p>
-              <p><strong>Pimpinan Rapat:</strong> Bapak H. Zainal Abidin (Ketua Panitia)</p>
+              <p><strong>Acara / Agenda:</strong> <span id="notulenAcara">Pertemuan Rutin Malem Seloso Kliwon</span></p>
+              <p><strong>Hari, Tanggal:</strong> <span id="notulenTanggal">Senin, 28 Desember 2026</span></p>
+              <p><strong>Waktu Pertemuan:</strong> <span id="notulenWaktu">19.30 WIB s.d. Selesai</span></p>
+              <p><strong>Tempat Acara:</strong> <span id="notulenTempat">Di Rumah Bapak Seno Hariwibowo</span></p>
+              <p><strong>Pimpinan Rapat:</strong> <span id="notulenPimpinan">Bapak H. Zainal Abidin (Ketua Panitia)</span></p>
             </div>
             <div class="space-y-1">
               <p><strong>Peserta Terdaftar:</strong> <span id="notulenTerdaftar">34 Orang</span></p>
               <p><strong>Jumlah Hadir:</strong> <span id="notulenHadir">0 Orang</span></p>
               <p><strong>Belum Tanda Tangan:</strong> <span id="notulenBelum">34 Orang</span></p>
               <p><strong>Tingkat Kehadiran:</strong> <span id="notulenPersen">0,0%</span></p>
-              <p><strong>Notulis Pertemuan:</strong> Muh. Zainudin</p>
+              <p><strong>Notulis Pertemuan:</strong> <span id="notulenNotulis">Muh. Zainudin</span></p>
             </div>
           </div>
         </div>
@@ -209,7 +209,7 @@
                   <th class="px-3 py-2.5 whitespace-nowrap">Target Waktu</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100 text-slate-700">
+              <tbody id="tbodyNotulenAcara" class="divide-y divide-slate-100 text-slate-700">
                 <tr>
                   <td class="px-3 py-2.5">1</td>
                   <td class="px-3 py-2.5 font-medium">Pembukaan</td>
@@ -342,7 +342,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzIxCRis6PBLHszY1yVOR-iCvq4a43Wtx8Vy5ZLdyjVhEI3UVTcdr8fBRgSquL5WOJd/exec";
-    const CACHE_KEY = "rw05_dashboard_cache_v6";
+    const CACHE_KEY = "rw05_dashboard_cache_v7";
     const PENGURUS_PIN = "0505";
 
     const RENTANG_SELAPANAN = {
@@ -365,10 +365,18 @@
         { bulan: "Des", tanggalAwal: "01/12/2026", jimpitan: 30000, kebersihan: 60000, total: 90000 }
       ],
       notulen: {
+        nomorAgenda: "12 / XI / PP / 2026",
+        acara: "Pertemuan Rutin Malem Seloso Kliwon",
+        hariTanggal: "Senin, 28 Desember 2026",
+        waktu: "19.30 WIB s.d. Selesai",
+        tempat: "Di Rumah Bapak Seno Hariwibowo",
+        pimpinan: "Bapak H. Zainal Abidin (Ketua Panitia)",
+        notulis: "Muh. Zainudin",
         terdaftar: "34 Orang",
         hadir: "0 Orang",
         belum: "34 Orang",
-        persen: "0,0%"
+        persen: "0,0%",
+        susunanAcara: []
       },
       warga: []
     };
@@ -503,14 +511,14 @@
             warga: data.warga,
             kas: sanitizeKas(data.kas),
             bulanan: (data.bulanan && data.bulanan.length) ? data.bulanan : state.bulanan,
-            notulen: data.notulen || state.notulen || DEFAULT_DATA.notulen
+            notulen: data.notulen ? { ...DEFAULT_DATA.notulen, ...state.notulen, ...data.notulen } : (state.notulen || DEFAULT_DATA.notulen)
           };
           localStorage.setItem(CACHE_KEY, JSON.stringify(state));
           setBadge("live");
           showToast("Sinkronisasi Google Sheets berhasil.");
         } else {
           state.kas = sanitizeKas(state.kas);
-          if (data && data.notulen) state.notulen = data.notulen;
+          if (data && data.notulen) state.notulen = { ...DEFAULT_DATA.notulen, ...state.notulen, ...data.notulen };
           setBadge("cache");
         }
       } catch (e) {
@@ -543,14 +551,35 @@
         .join("");
 
       if (state.notulen) {
-        const elT = document.getElementById("notulenTerdaftar");
-        const elH = document.getElementById("notulenHadir");
-        const elB = document.getElementById("notulenBelum");
-        const elP = document.getElementById("notulenPersen");
-        if (elT) elT.textContent = state.notulen.terdaftar || "34 Orang";
-        if (elH) elH.textContent = state.notulen.hadir || "0 Orang";
-        if (elB) elB.textContent = state.notulen.belum || "34 Orang";
-        if (elP) elP.textContent = state.notulen.persen || "0,0%";
+        const n = state.notulen;
+        const setText = (id, val) => {
+          const el = document.getElementById(id);
+          if (el && val) el.textContent = val;
+        };
+        setText("notulenAgenda", n.nomorAgenda);
+        setText("notulenAcara", n.acara);
+        setText("notulenTanggal", n.hariTanggal);
+        setText("notulenWaktu", n.waktu);
+        setText("notulenTempat", n.tempat);
+        setText("notulenPimpinan", n.pimpinan);
+        setText("notulenNotulis", n.notulis);
+        setText("notulenTerdaftar", n.terdaftar || "34 Orang");
+        setText("notulenHadir", n.hadir || "0 Orang");
+        setText("notulenBelum", n.belum || "34 Orang");
+        setText("notulenPersen", n.persen || "0,0%");
+
+        const tbodyAcara = document.getElementById("tbodyNotulenAcara");
+        if (tbodyAcara && Array.isArray(n.susunanAcara) && n.susunanAcara.length > 0) {
+          tbodyAcara.innerHTML = n.susunanAcara.map(item => `
+            <tr>
+              <td class="px-3 py-2.5">${item.no}</td>
+              <td class="px-3 py-2.5 font-medium">${item.topik}</td>
+              <td class="px-3 py-2.5">${item.uraian}</td>
+              <td class="px-3 py-2.5">${item.pj}</td>
+              <td class="px-3 py-2.5 whitespace-nowrap">${item.target}</td>
+            </tr>
+          `).join("");
+        }
       }
 
       const q = document.getElementById("searchWarga").value.toLowerCase();
