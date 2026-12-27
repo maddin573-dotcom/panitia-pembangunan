@@ -373,13 +373,11 @@
     let chartBulanan, chartStatus;
 
     const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
-
-    const escapeHtml = (s) => String(s ?? "")
-      .replace(/&/g, "&")
-      .replace(/</g, "<")
-      .replace(/>/g, ">")
-      .replace(/"/g, """);
-
+const escapeHtml = (s) => String(s ?? "")
+  .replace(/&/g, "&amp;")
+  .replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;")
+  .replace(/"/g, "&quot;");
     function sanitizeKas(kasArr) {
       if (!Array.isArray(kasArr)) return DEFAULT_DATA.kas;
       const cleaned = kasArr.filter(k => {
