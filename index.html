@@ -7,12 +7,10 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    /* Sembunyikan tanda tangan pengesahan di Mode Baca */
     body.mode-baca .notulen-ttd {
       display: none !important;
     }
 
-    /* Cetak PDF hanya tab aktif & bagian yang perlu dilaporkan */
     @media print {
       .no-print { display: none !important; }
       body { background: white !important; }
@@ -23,7 +21,6 @@
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans mode-baca">
-  <!-- Header -->
   <header class="bg-emerald-800 text-white shadow-md no-print">
     <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
@@ -34,28 +31,26 @@
         <span id="connBadge" class="text-xs px-3 py-1.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40 font-medium">
           Menghubungkan...
         </span>
-        <button id="btnPin" onclick="togglePinMode()" class="bg-white/10 hover:bg-white/20 text-emerald-100 border border-emerald-300/30 text-sm px-3 py-1.5 rounded-lg font-medium transition">
+        <button id="btnPin" type="button" class="bg-white/10 hover:bg-white/20 text-emerald-100 border border-emerald-300/30 text-sm px-3 py-1.5 rounded-lg font-medium transition">
           🔒 Mode Baca
         </button>
-        <button onclick="syncFromSheet()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm px-3 py-1.5 rounded-lg font-medium transition">
+        <button id="btnSync" type="button" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm px-3 py-1.5 rounded-lg font-medium transition">
           ↻ Sinkronkan
         </button>
-        <button onclick="window.print()" class="bg-white/10 hover:bg-white/20 text-white text-sm px-3 py-1.5 rounded-lg font-medium transition">
+        <button id="btnPrint" type="button" class="bg-white/10 hover:bg-white/20 text-white text-sm px-3 py-1.5 rounded-lg font-medium transition">
           🖨 Cetak
         </button>
       </div>
     </div>
-    <!-- Tabs: Iuran Warga disembunyikan di Mode Baca -->
     <div class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto border-t border-emerald-700/60">
-      <button data-tab="ringkasan" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-amber-400 text-white whitespace-nowrap">Ringkasan Utama</button>
-      <button data-tab="iuran" class="tab-btn admin-only hidden px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-emerald-100 hover:text-white whitespace-nowrap">Iuran Warga (90)</button>
-      <button data-tab="kas" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-emerald-100 hover:text-white whitespace-nowrap">Saldo Kas RW 05</button>
-      <button data-tab="notulen" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-emerald-100 hover:text-white whitespace-nowrap">Notulen Rapat</button>
+      <button type="button" data-tab="ringkasan" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-amber-400 text-white whitespace-nowrap">Ringkasan Utama</button>
+      <button type="button" data-tab="iuran" class="tab-btn admin-only hidden px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-emerald-100 hover:text-white whitespace-nowrap">Iuran Warga (90)</button>
+      <button type="button" data-tab="kas" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-emerald-100 hover:text-white whitespace-nowrap">Saldo Kas RW 05</button>
+      <button type="button" data-tab="notulen" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-emerald-100 hover:text-white whitespace-nowrap">Notulen Rapat</button>
     </div>
   </header>
 
   <main class="max-w-7xl mx-auto px-4 py-6">
-    <!-- TAB 1: RINGKASAN -->
     <section id="tab-ringkasan" class="tab-pane space-y-6">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
@@ -95,7 +90,6 @@
       </div>
     </section>
 
-    <!-- TAB 2: IURAN WARGA (KHUSUS PENGURUS) -->
     <section id="tab-iuran" class="tab-pane admin-only hidden space-y-4">
       <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row gap-3 justify-between no-print">
         <div class="flex flex-1 gap-2">
@@ -107,7 +101,7 @@
             <option value="Belum Bayar">Belum Bayar</option>
           </select>
         </div>
-        <button onclick="requirePengurus(() => openModalIuran('tambah'))" class="bg-emerald-700 hover:bg-emerald-600 text-white text-sm px-4 py-2 rounded-lg font-medium">
+        <button id="btnTambahIuran" type="button" class="bg-emerald-700 hover:bg-emerald-600 text-white text-sm px-4 py-2 rounded-lg font-medium">
           + Catat Pembayaran
         </button>
       </div>
@@ -130,7 +124,6 @@
       </div>
     </section>
 
-    <!-- TAB 3: SALDO KAS -->
     <section id="tab-kas" class="tab-pane hidden space-y-6">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
         <div class="p-4 border-b"><h2 class="font-semibold text-slate-800">Saldo Masing-Masing Bagian Kas RW 05</h2></div>
@@ -174,7 +167,6 @@
       </div>
     </section>
 
-    <!-- TAB 4: NOTULEN (LENGKAP & SINKRON) -->
     <section id="tab-notulen" class="tab-pane hidden space-y-4">
       <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-5">
         <div class="border-b pb-3 text-center sm:text-left">
@@ -241,7 +233,6 @@
           </div>
         </div>
 
-        <!-- Disembunyikan otomatis saat Mode Baca (baik di layar maupun cetak) -->
         <div id="ttdPengesahan" class="notulen-ttd pt-4 border-t grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm text-center">
           <div>
             <p class="text-slate-500">Mengetahui,</p>
@@ -262,29 +253,27 @@
     </section>
   </main>
 
-  <!-- Modal PIN Pengurus -->
   <div id="modalPin" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50 no-print">
     <div class="bg-white rounded-xl max-w-xs w-full p-5 shadow-xl space-y-4">
       <div class="flex justify-between items-center">
         <h3 class="font-bold text-slate-800">PIN Pengurus</h3>
-        <button onclick="closeModalPin()" class="text-slate-400 hover:text-slate-600 text-xl">×</button>
+        <button id="btnClosePin" type="button" class="text-slate-400 hover:text-slate-600 text-xl">×</button>
       </div>
       <form id="formPin" class="space-y-3">
         <input type="password" id="inputPin" inputmode="numeric" maxlength="8" placeholder="Masukkan PIN" required class="w-full px-3 py-2 text-sm border rounded-lg text-center tracking-widest" />
         <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeModalPin()" class="px-3 py-2 text-sm border rounded-lg">Batal</button>
+          <button id="btnCancelPin" type="button" class="px-3 py-2 text-sm border rounded-lg">Batal</button>
           <button type="submit" class="px-4 py-2 text-sm bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg font-medium">Buka Kunci</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal Input / Koreksi Iuran -->
   <div id="modalIuran" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50 no-print">
     <div class="bg-white rounded-xl max-w-md w-full p-5 shadow-xl space-y-4">
       <div class="flex justify-between items-center">
         <h3 id="modalIuranTitle" class="font-bold text-slate-800">Catat Pembayaran Iuran</h3>
-        <button onclick="closeModalIuran()" class="text-slate-400 hover:text-slate-600 text-xl">×</button>
+        <button id="btnCloseIuran" type="button" class="text-slate-400 hover:text-slate-600 text-xl">×</button>
       </div>
       <form id="formIuran" class="space-y-3">
         <div>
@@ -313,19 +302,18 @@
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModalIuran()" class="px-4 py-2 text-sm border rounded-lg">Batal</button>
+          <button id="btnCancelIuran" type="button" class="px-4 py-2 text-sm border rounded-lg">Batal</button>
           <button id="btnSubmitIuran" type="submit" class="px-4 py-2 text-sm bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg font-medium">Simpan ke Sheet</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Toast -->
   <div id="toast" class="fixed bottom-4 right-4 bg-slate-900 text-white text-sm px-4 py-2.5 rounded-lg shadow-lg hidden z-50 no-print"></div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzIxCRis6PBLHszY1yVOR-iCvq4a43Wtx8Vy5ZLdyjVhEI3UVTcdr8fBRgSquL5WOJd/exec";
-    const CACHE_KEY = "rw05_dashboard_cache_v8";
+    const CACHE_KEY = "rw05_dashboard_cache_v9";
     const PENGURUS_PIN = "0505";
 
     const RENTANG_SELAPANAN = {
@@ -378,7 +366,7 @@
       warga: []
     };
 
-    let state = JSON.parse(localStorage.getItem(CACHE_KEY)) || DEFAULT_DATA;
+    let state = JSON.parse(localStorage.getItem(CACHE_KEY) || "null") || DEFAULT_DATA;
     let isPengurusUnlocked = sessionStorage.getItem("rw05_pin_ok") === "1";
     let activeTab = "ringkasan";
     let pendingAction = null;
@@ -388,11 +376,10 @@
 
     const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
     const escapeHtml = (s) => String(s ?? "")
-      .replace(/&/g, "&")
-      .replace(/</g, "<")
-      .replace(/>/g, ">")
-      .replace(/"/g, """);
-
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
     const isLunasStatus = (status) => String(status || "").toLowerCase().includes("lunas");
     const isBelumStatus = (status) => String(status || "").toLowerCase().includes("belum");
 
@@ -414,9 +401,7 @@
     }
 
     function switchTab(tabName) {
-      if (tabName === "iuran" && !isPengurusUnlocked) {
-        tabName = "ringkasan";
-      }
+      if (tabName === "iuran" && !isPengurusUnlocked) tabName = "ringkasan";
       activeTab = tabName;
 
       document.querySelectorAll(".tab-btn").forEach(b => {
@@ -434,12 +419,8 @@
 
     function updatePinUI() {
       const btn = document.getElementById("btnPin");
-      const adminEls = document.querySelectorAll(".admin-only");
-
-      // Sinkronkan class mode-baca pada body (mengatur visibilitas tanda tangan pengesahan)
       document.body.classList.toggle("mode-baca", !isPengurusUnlocked);
-
-      adminEls.forEach(el => {
+      document.querySelectorAll(".admin-only").forEach(el => {
         el.classList.toggle("hidden", !isPengurusUnlocked);
       });
 
@@ -483,22 +464,6 @@
       document.getElementById("modalPin").classList.remove("flex");
     }
 
-    document.getElementById("formPin").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const pin = document.getElementById("inputPin").value.trim();
-      if (pin === PENGURUS_PIN) {
-        isPengurusUnlocked = true;
-        sessionStorage.setItem("rw05_pin_ok", "1");
-        const cb = pendingAction;
-        closeModalPin();
-        updatePinUI();
-        showToast("Mode pengurus aktif.");
-        if (typeof cb === "function") cb();
-      } else {
-        showToast("PIN salah.");
-      }
-    });
-
     function setBadge(mode) {
       const b = document.getElementById("connBadge");
       if (mode === "live") {
@@ -527,9 +492,15 @@
     }
 
     async function syncFromSheet() {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
       try {
-        const res = await fetch(`${API_URL}?t=${Date.now()}`, { cache: "no-store" });
-        const data = await res.json();
+        const res = await fetch(`${API_URL}?t=${Date.now()}`, {
+          cache: "no-store",
+          signal: controller.signal
+        });
+        const text = await res.text();
+        const data = JSON.parse(text);
         if (data && Array.isArray(data.warga) && data.warga.length > 0) {
           state = {
             warga: data.warga,
@@ -541,16 +512,15 @@
           setBadge("live");
           showToast("Sinkronisasi Google Sheets berhasil.");
         } else {
-          state.kas = sanitizeKas(state.kas);
-          if (data && data.notulen) state.notulen = mergeNotulen(data.notulen, state.notulen);
           setBadge("cache");
         }
       } catch (e) {
-        state.kas = sanitizeKas(state.kas);
         setBadge("cache");
         showToast("Gagal konek ke Sheet, memakai data lokal.");
+      } finally {
+        clearTimeout(timer);
+        renderAll();
       }
-      renderAll();
     }
 
     function renderAll() {
@@ -561,7 +531,7 @@
       const totalIuran = state.warga.reduce((s, w) => s + Number(w.total || 0), 0);
       const lunas = state.warga.filter(w => isLunasStatus(w.status)).length;
       const belum = state.warga.filter(w => isBelumStatus(w.status)).length;
-      const kurang = state.warga.length - lunas - belum;
+      const kurang = Math.max(0, state.warga.length - lunas - belum);
 
       document.getElementById("kpiIuran").textContent = rp(totalIuran);
       document.getElementById("kpiJimpitan").textContent = rp(totalJimpitan);
@@ -619,18 +589,15 @@
             : "text-[11px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200";
         }
 
-        const tbodyAcara = document.getElementById("tbodyNotulenAcara");
-        if (tbodyAcara) {
-          tbodyAcara.innerHTML = acaraList.map(item => `
-            <tr>
-              <td class="px-3 py-2.5">${escapeHtml(item.no)}</td>
-              <td class="px-3 py-2.5 font-medium">${escapeHtml(item.topik)}</td>
-              <td class="px-3 py-2.5">${escapeHtml(item.uraian)}</td>
-              <td class="px-3 py-2.5">${escapeHtml(item.pj)}</td>
-              <td class="px-3 py-2.5 whitespace-nowrap">${escapeHtml(item.target)}</td>
-            </tr>
-          `).join("");
-        }
+        document.getElementById("tbodyNotulenAcara").innerHTML = acaraList.map(item => `
+          <tr>
+            <td class="px-3 py-2.5">${escapeHtml(item.no)}</td>
+            <td class="px-3 py-2.5 font-medium">${escapeHtml(item.topik)}</td>
+            <td class="px-3 py-2.5">${escapeHtml(item.uraian)}</td>
+            <td class="px-3 py-2.5">${escapeHtml(item.pj)}</td>
+            <td class="px-3 py-2.5 whitespace-nowrap">${escapeHtml(item.target)}</td>
+          </tr>
+        `).join("");
       }
 
       const q = document.getElementById("searchWarga").value.toLowerCase();
@@ -639,7 +606,7 @@
       tbodyW.innerHTML = "";
       state.warga
         .filter(w => {
-          const matchNama = w.nama.toLowerCase().includes(q);
+          const matchNama = String(w.nama || "").toLowerCase().includes(q);
           if (!matchNama) return false;
           if (f === "Semua") return true;
           if (f === "Lunas") return isLunasStatus(w.status);
@@ -652,7 +619,6 @@
             : !isBelumStatus(w.status)
               ? "bg-amber-100 text-amber-700"
               : "bg-rose-100 text-rose-700";
-          const safeNama = encodeURIComponent(w.nama);
           tbodyW.innerHTML += `
             <tr class="hover:bg-slate-50">
               <td class="px-4 py-2.5">${escapeHtml(w.no)}</td>
@@ -662,13 +628,13 @@
               <td class="px-4 py-2.5 text-right font-semibold">${rp(w.total)}</td>
               <td class="px-4 py-2.5 text-center"><span class="text-xs px-2.5 py-1 rounded-full font-medium ${badgeCls}">${escapeHtml(w.status)}</span></td>
               <td class="px-4 py-2.5 text-center no-print whitespace-nowrap space-x-2">
-                <button onclick="requirePengurus(() => openModalIuran('tambah', decodeURIComponent('${safeNama}')))" class="text-xs text-emerald-700 hover:underline font-medium">Input</button>
-                <button onclick="requirePengurus(() => openModalKoreksi(${Number(w.no)}))" class="text-xs text-amber-700 hover:underline font-medium">Koreksi</button>
+                <button type="button" data-action="input" data-nama="${escapeHtml(w.nama)}" class="btn-aksi-warga text-xs text-emerald-700 hover:underline font-medium">Input</button>
+                <button type="button" data-action="koreksi" data-no="${Number(w.no)}" class="btn-aksi-warga text-xs text-amber-700 hover:underline font-medium">Koreksi</button>
               </td>
             </tr>`;
         });
 
-      document.getElementById("listWarga").innerHTML = state.warga.map(w => `<option value="${escapeHtml(w.nama)}">`).join("");
+      document.getElementById("listWarga").innerHTML = state.warga.map(w => `<option value="${escapeHtml(w.nama)}"></option>`).join("");
 
       const tbodyK = document.getElementById("tbodyKas");
       tbodyK.innerHTML = "";
@@ -695,9 +661,7 @@
           const label = String(b.bulan || "").trim();
           const j = Number.isFinite(Number(b.jimpitan)) ? Number(b.jimpitan) : 0;
           const k = Number.isFinite(Number(b.kebersihan)) ? Number(b.kebersihan) : 0;
-          const rentang = b.tanggalAwal
-            ? `Mulai ${String(b.tanggalAwal).trim()}`
-            : (RENTANG_SELAPANAN[label] || label);
+          const rentang = b.tanggalAwal ? `Mulai ${String(b.tanggalAwal).trim()}` : (RENTANG_SELAPANAN[label] || label);
           return { bulan: label, jimpitan: j, kebersihan: k, rentang };
         });
 
@@ -724,19 +688,7 @@
           scales: {
             y: {
               beginAtZero: true,
-              ticks: {
-                callback: (val) => "Rp " + Number(val).toLocaleString("id-ID")
-              }
-            }
-          },
-          plugins: {
-            tooltip: {
-              callbacks: {
-                afterBody: (items) => {
-                  const idx = items[0]?.dataIndex ?? -1;
-                  return idx >= 0 && bul[idx] ? [`Periode: ${bul[idx].rentang}`] : [];
-                }
-              }
+              ticks: { callback: (val) => "Rp " + Number(val).toLocaleString("id-ID") }
             }
           }
         }
@@ -752,13 +704,6 @@
         options: { responsive: true, maintainAspectRatio: false }
       });
     }
-
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-    });
-
-    document.getElementById("searchWarga").addEventListener("input", renderAll);
-    document.getElementById("filterStatus").addEventListener("change", renderAll);
 
     function openModalIuran(mode = "tambah", nama = "") {
       iuranMode = mode;
@@ -795,6 +740,50 @@
       document.getElementById("modalIuran").classList.remove("flex");
     }
 
+    document.getElementById("btnPin").addEventListener("click", togglePinMode);
+    document.getElementById("btnSync").addEventListener("click", syncFromSheet);
+    document.getElementById("btnPrint").addEventListener("click", () => window.print());
+    document.getElementById("btnTambahIuran").addEventListener("click", () => requirePengurus(() => openModalIuran("tambah")));
+    document.getElementById("btnClosePin").addEventListener("click", closeModalPin);
+    document.getElementById("btnCancelPin").addEventListener("click", closeModalPin);
+    document.getElementById("btnCloseIuran").addEventListener("click", closeModalIuran);
+    document.getElementById("btnCancelIuran").addEventListener("click", closeModalIuran);
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("tbodyWarga").addEventListener("click", (e) => {
+      const btn = e.target.closest(".btn-aksi-warga");
+      if (!btn) return;
+      if (btn.dataset.action === "input") {
+        const nama = btn.dataset.nama || "";
+        requirePengurus(() => openModalIuran("tambah", nama));
+      } else if (btn.dataset.action === "koreksi") {
+        const no = Number(btn.dataset.no);
+        requirePengurus(() => openModalKoreksi(no));
+      }
+    });
+
+    document.getElementById("searchWarga").addEventListener("input", renderAll);
+    document.getElementById("filterStatus").addEventListener("change", renderAll);
+
+    document.getElementById("formPin").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const pin = document.getElementById("inputPin").value.trim();
+      if (pin === PENGURUS_PIN) {
+        isPengurusUnlocked = true;
+        sessionStorage.setItem("rw05_pin_ok", "1");
+        const cb = pendingAction;
+        closeModalPin();
+        updatePinUI();
+        showToast("Mode pengurus aktif.");
+        if (typeof cb === "function") cb();
+      } else {
+        showToast("PIN salah.");
+      }
+    });
+
     document.getElementById("formIuran").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!isPengurusUnlocked) return openModalPin(null);
@@ -830,17 +819,8 @@
       renderAll();
 
       const payload = iuranMode === "koreksi"
-        ? {
-            action: "koreksiIuran",
-            pin: PENGURUS_PIN,
-            namaLama: koreksiTarget ? koreksiTarget.namaLama : nama,
-            tanggal, nama, jimpitan, kebersihan, status, keterangan
-          }
-        : {
-            action: "tambahIuran",
-            pin: PENGURUS_PIN,
-            tanggal, nama, jimpitan, kebersihan, status, keterangan
-          };
+        ? { action: "koreksiIuran", pin: PENGURUS_PIN, namaLama: koreksiTarget ? koreksiTarget.namaLama : nama, tanggal, nama, jimpitan, kebersihan, status, keterangan }
+        : { action: "tambahIuran", pin: PENGURUS_PIN, tanggal, nama, jimpitan, kebersihan, status, keterangan };
 
       await fetch(API_URL, {
         method: "POST",
@@ -886,11 +866,7 @@
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "tambahMutasiKas",
-          pin: PENGURUS_PIN,
-          tanggal, posKas, keterangan, pemasukan, pengeluaran
-        })
+        body: JSON.stringify({ action: "tambahMutasiKas", pin: PENGURUS_PIN, tanggal, posKas, keterangan, pemasukan, pengeluaran })
       });
 
       btn.disabled = false;
