@@ -97,6 +97,7 @@
           <select id="filterStatus" class="px-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
             <option value="Semua">Semua Status</option>
             <option value="Lunas">Lunas</option>
+            <option value="Lebih Bayar">Lebih Bayar</option>
             <option value="Kurang Bayar">Kurang Bayar</option>
             <option value="Belum Bayar">Belum Bayar</option>
           </select>
@@ -313,7 +314,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzIxCRis6PBLHszY1yVOR-iCvq4a43Wtx8Vy5ZLdyjVhEI3UVTcdr8fBRgSquL5WOJd/exec";
-    const CACHE_KEY = "rw05_dashboard_cache_v9";
+    const CACHE_KEY = "rw05_dashboard_cache_v10";
     const PENGURUS_PIN = "0505";
 
     const RENTANG_SELAPANAN = {
@@ -376,12 +377,17 @@
 
     const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
     const escapeHtml = (s) => String(s ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/&/g, "&")
+      .replace(/</g, "<")
+      .replace(/>/g, ">")
+      .replace(/"/g, """);
+
     const isLunasStatus = (status) => String(status || "").toLowerCase().includes("lunas");
-    const isBelumStatus = (status) => String(status || "").toLowerCase().includes("belum");
+    const isLebihStatus = (status) => String(status || "").toLowerCase().includes("lebih");
+    const isBelumStatus = (status) => {
+      const s = String(status || "").toLowerCase().trim();
+      return s === "belum bayar" || (s.includes("belum") && !s.includes("kurang") && !s.includes("lengkap"));
+    };
 
     function sanitizeKas(kasArr) {
       if (!Array.isArray(kasArr)) return DEFAULT_DATA.kas;
@@ -530,8 +536,9 @@
       const totalKebersihan = state.warga.reduce((s, w) => s + Number(w.kebersihan || 0), 0);
       const totalIuran = state.warga.reduce((s, w) => s + Number(w.total || 0), 0);
       const lunas = state.warga.filter(w => isLunasStatus(w.status)).length;
+      const lebih = state.warga.filter(w => isLebihStatus(w.status)).length;
       const belum = state.warga.filter(w => isBelumStatus(w.status)).length;
-      const kurang = Math.max(0, state.warga.length - lunas - belum);
+      const kurang = Math.max(0, state.warga.length - lunas - lebih - belum);
 
       document.getElementById("kpiIuran").textContent = rp(totalIuran);
       document.getElementById("kpiJimpitan").textContent = rp(totalJimpitan);
@@ -610,15 +617,18 @@
           if (!matchNama) return false;
           if (f === "Semua") return true;
           if (f === "Lunas") return isLunasStatus(w.status);
+          if (f === "Lebih Bayar") return isLebihStatus(w.status);
           if (f === "Belum Bayar") return isBelumStatus(w.status);
-          return !isLunasStatus(w.status) && !isBelumStatus(w.status);
+          return !isLunasStatus(w.status) && !isLebihStatus(w.status) && !isBelumStatus(w.status);
         })
         .forEach(w => {
           const badgeCls = isLunasStatus(w.status)
             ? "bg-emerald-100 text-emerald-700"
-            : !isBelumStatus(w.status)
-              ? "bg-amber-100 text-amber-700"
-              : "bg-rose-100 text-rose-700";
+            : isLebihStatus(w.status)
+              ? "bg-sky-100 text-sky-700"
+              : !isBelumStatus(w.status)
+                ? "bg-amber-100 text-amber-700"
+                : "bg-rose-100 text-rose-700";
           tbodyW.innerHTML += `
             <tr class="hover:bg-slate-50">
               <td class="px-4 py-2.5">${escapeHtml(w.no)}</td>
@@ -698,8 +708,8 @@
       chartStatus = new Chart(document.getElementById("chartStatus"), {
         type: "doughnut",
         data: {
-          labels: ["Lunas", "Kurang Bayar", "Belum Bayar"],
-          datasets: [{ data: [lunas, kurang, belum], backgroundColor: ["#059669", "#d97706", "#e11d48"] }]
+          labels: ["Lunas", "Lebih Bayar", "Kurang / Belum Lengkap", "Belum Bayar"],
+          datasets: [{ data: [lunas, lebih, kurang, belum], backgroundColor: ["#059669", "#0284c7", "#d97706", "#e11d48"] }]
         },
         options: { responsive: true, maintainAspectRatio: false }
       });
@@ -797,7 +807,7 @@
       const kebersihan = Number(document.getElementById("inKebersihan").value || 0);
       const keterangan = document.getElementById("inKet").value.trim();
       const total = jimpitan + kebersihan;
-      const status = total >= 15000 ? "Lunas" : (total > 0 ? "Kurang Bayar" : "Belum Bayar");
+      const status = total > 15000 ? "Lebih Bayar" : (total === 15000 ? "Lunas" : (total > 0 ? "Kurang Bayar" : "Belum Bayar"));
 
       const idx = state.warga.findIndex(w => w.nama.toLowerCase() === nama.toLowerCase());
       if (idx >= 0) {
@@ -810,7 +820,8 @@
           state.warga[idx].jimpitan += jimpitan;
           state.warga[idx].kebersihan += kebersihan;
           state.warga[idx].total += total;
-          state.warga[idx].status = state.warga[idx].total >= 15000 ? "Lunas" : "Kurang Bayar";
+          const tNow = state.warga[idx].total;
+          state.warga[idx].status = tNow > 15000 ? "Lebih Bayar" : (tNow === 15000 ? "Lunas" : "Kurang Bayar");
         }
       }
 
