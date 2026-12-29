@@ -382,12 +382,9 @@
       .replace(/>/g, ">")
       .replace(/"/g, """);
 
-    const isLunasStatus = (status) => String(status || "").toLowerCase().includes("lunas");
-    const isLebihStatus = (status) => String(status || "").toLowerCase().includes("lebih");
-    const isBelumStatus = (status) => {
-      const s = String(status || "").toLowerCase().trim();
-      return s === "belum bayar" || (s.includes("belum") && !s.includes("kurang") && !s.includes("lengkap"));
-    };
+const isLunasStatus = (s) => String(s || "").toLowerCase().includes("lunas");
+const isLebihStatus = (s) => String(s || "").toLowerCase().includes("lebih");
+const isBelumStatus = (s) => /^belum\s*bayar$/i.test(String(s || "").trim());
 
     function sanitizeKas(kasArr) {
       if (!Array.isArray(kasArr)) return DEFAULT_DATA.kas;
