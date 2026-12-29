@@ -7,14 +7,22 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
+    /* Sembunyikan tanda tangan pengesahan di Mode Baca */
+    body.mode-baca .notulen-ttd {
+      display: none !important;
+    }
+
+    /* Cetak PDF hanya tab aktif & bagian yang perlu dilaporkan */
     @media print {
       .no-print { display: none !important; }
       body { background: white !important; }
-      .tab-pane { display: block !important; margin-bottom: 24px; }
+      .tab-pane.hidden { display: none !important; }
+      .tab-pane:not(.hidden) { display: block !important; }
+      body.mode-baca .notulen-ttd { display: none !important; }
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans">
+<body class="bg-slate-50 text-slate-800 font-sans mode-baca">
   <!-- Header -->
   <header class="bg-emerald-800 text-white shadow-md no-print">
     <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -220,7 +228,12 @@
         </div>
 
         <div class="space-y-2">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800">III. Catatan Tambahan & Rencana Pertemuan Berikutnya</h4>
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800">III. Catatan Tambahan & Rencana Pertemuan Berikutnya</h4>
+            <span id="badgeNotulenBlokIII" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+              Sumber: Fallback Lokal
+            </span>
+          </div>
           <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 text-sm space-y-2 text-slate-700">
             <p><strong>Rencana Pertemuan Berikutnya:</strong> <span id="notulenRencana">Pertemuan Rutin Malem Seloso Kliwon bulan berikutnya (tempat menyesuaikan jadwal giliran warga).</span></p>
             <p><strong>Tindak Lanjut Utama:</strong> <span id="notulenTindakLanjut">(1) Pengadaan material semen dan pasir sesuai arahan seksi teknis; (2) Sosialisasi jadwal kerja bakti swadaya warga.</span></p>
@@ -228,7 +241,8 @@
           </div>
         </div>
 
-        <div class="pt-4 border-t grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm text-center">
+        <!-- Disembunyikan otomatis saat Mode Baca (baik di layar maupun cetak) -->
+        <div id="ttdPengesahan" class="notulen-ttd pt-4 border-t grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm text-center">
           <div>
             <p class="text-slate-500">Mengetahui,</p>
             <p class="font-semibold text-slate-800">Ketua Rukun Warga (RW)</p>
@@ -373,11 +387,15 @@
     let chartBulanan, chartStatus;
 
     const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
-const escapeHtml = (s) => String(s ?? "")
-  .replace(/&/g, "&amp;")
-  .replace(/</g, "&lt;")
-  .replace(/>/g, "&gt;")
-  .replace(/"/g, "&quot;");
+    const escapeHtml = (s) => String(s ?? "")
+      .replace(/&/g, "&")
+      .replace(/</g, "<")
+      .replace(/>/g, ">")
+      .replace(/"/g, """);
+
+    const isLunasStatus = (status) => String(status || "").toLowerCase().includes("lunas");
+    const isBelumStatus = (status) => String(status || "").toLowerCase().includes("belum");
+
     function sanitizeKas(kasArr) {
       if (!Array.isArray(kasArr)) return DEFAULT_DATA.kas;
       const cleaned = kasArr.filter(k => {
@@ -417,6 +435,9 @@ const escapeHtml = (s) => String(s ?? "")
     function updatePinUI() {
       const btn = document.getElementById("btnPin");
       const adminEls = document.querySelectorAll(".admin-only");
+
+      // Sinkronkan class mode-baca pada body (mengatur visibilitas tanda tangan pengesahan)
+      document.body.classList.toggle("mode-baca", !isPengurusUnlocked);
 
       adminEls.forEach(el => {
         el.classList.toggle("hidden", !isPengurusUnlocked);
@@ -538,8 +559,8 @@ const escapeHtml = (s) => String(s ?? "")
       const totalJimpitan = state.warga.reduce((s, w) => s + Number(w.jimpitan || 0), 0);
       const totalKebersihan = state.warga.reduce((s, w) => s + Number(w.kebersihan || 0), 0);
       const totalIuran = state.warga.reduce((s, w) => s + Number(w.total || 0), 0);
-      const lunas = state.warga.filter(w => w.status === "Lunas").length;
-      const belum = state.warga.filter(w => w.status === "Belum Bayar").length;
+      const lunas = state.warga.filter(w => isLunasStatus(w.status)).length;
+      const belum = state.warga.filter(w => isBelumStatus(w.status)).length;
       const kurang = state.warga.length - lunas - belum;
 
       document.getElementById("kpiIuran").textContent = rp(totalIuran);
@@ -580,11 +601,20 @@ const escapeHtml = (s) => String(s ?? "")
           ? n.susunanAcara
           : FALLBACK_ACARA;
 
+        const isSheetAcara = Array.isArray(n.susunanAcara) && n.susunanAcara.length > 0 && !n.error;
         const badgeSrc = document.getElementById("badgeNotulenSource");
         if (badgeSrc) {
-          const isSheetAcara = Array.isArray(n.susunanAcara) && n.susunanAcara.length > 0 && !n.error;
           badgeSrc.textContent = isSheetAcara ? "Sumber: Live Sheet Notulen Rapat" : "Sumber: Fallback Lokal";
           badgeSrc.className = isSheetAcara
+            ? "text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"
+            : "text-[11px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200";
+        }
+
+        const isSheetBlokIII = n.source === "sheet" && !n.error;
+        const badgeBlokIII = document.getElementById("badgeNotulenBlokIII");
+        if (badgeBlokIII) {
+          badgeBlokIII.textContent = isSheetBlokIII ? "Sumber: Live Sheet Notulen Rapat" : "Sumber: Fallback Lokal";
+          badgeBlokIII.className = isSheetBlokIII
             ? "text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"
             : "text-[11px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200";
         }
@@ -608,11 +638,18 @@ const escapeHtml = (s) => String(s ?? "")
       const tbodyW = document.getElementById("tbodyWarga");
       tbodyW.innerHTML = "";
       state.warga
-        .filter(w => w.nama.toLowerCase().includes(q) && (f === "Semua" || w.status === f))
+        .filter(w => {
+          const matchNama = w.nama.toLowerCase().includes(q);
+          if (!matchNama) return false;
+          if (f === "Semua") return true;
+          if (f === "Lunas") return isLunasStatus(w.status);
+          if (f === "Belum Bayar") return isBelumStatus(w.status);
+          return !isLunasStatus(w.status) && !isBelumStatus(w.status);
+        })
         .forEach(w => {
-          const badgeCls = w.status === "Lunas"
+          const badgeCls = isLunasStatus(w.status)
             ? "bg-emerald-100 text-emerald-700"
-            : w.status === "Kurang Bayar"
+            : !isBelumStatus(w.status)
               ? "bg-amber-100 text-amber-700"
               : "bg-rose-100 text-rose-700";
           const safeNama = encodeURIComponent(w.nama);
