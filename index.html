@@ -376,16 +376,17 @@
     let chartBulanan, chartStatus;
 
     const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
-    const escapeHtml = (s) => String(s ?? "")
-      .replace(/&/g, "&")
-      .replace(/</g, "<")
-      .replace(/>/g, ">")
-      .replace(/"/g, """);
-
+    function escapeHtml(s) {
+  var str = String(s == null ? "" : s);
+  str = str.split("&").join("&amp;");
+  str = str.split("<").join("&lt;");
+  str = str.split(">").join("&gt;");
+  str = str.split('"').join("&quot;");
+  return str;
+}
 const isLunasStatus = (s) => String(s || "").toLowerCase().includes("lunas");
 const isLebihStatus = (s) => String(s || "").toLowerCase().includes("lebih");
 const isBelumStatus = (s) => /^belum\s*bayar$/i.test(String(s || "").trim());
-
     function sanitizeKas(kasArr) {
       if (!Array.isArray(kasArr)) return DEFAULT_DATA.kas;
       const cleaned = kasArr.filter(k => {
